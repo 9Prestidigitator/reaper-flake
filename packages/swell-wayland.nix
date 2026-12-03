@@ -5,6 +5,8 @@
   pkg-config,
   cairo,
   fontconfig,
+  freetype,
+  gdk-pixbuf,
   glib,
   libGL,
   libdrm,
@@ -14,6 +16,7 @@
   libdecor,
   libxkbcommon,
   libxcb,
+  pango,
   wayland,
   wayland-protocols,
   wayland-scanner,
@@ -23,7 +26,7 @@
   xcbutilwm,
   xwayland,
 }:
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "swell-wayland";
   version = "unstable-${lib.substring 0 8 wdlSource.lastModifiedDate}-${wdlSource.shortRev}";
 
@@ -43,6 +46,8 @@ stdenv.mkDerivation {
   buildInputs = [
     cairo
     fontconfig
+    freetype
+    gdk-pixbuf
     glib
     libGL
     libdrm
@@ -52,6 +57,7 @@ stdenv.mkDerivation {
     libdecor
     libxkbcommon
     gtk3
+    pango
     wayland
     wayland-protocols
     xcbutilimage
@@ -73,10 +79,35 @@ stdenv.mkDerivation {
     runHook postInstall
   '';
 
+  # Runtime imports use dlopen, so the linker cannot retain their library paths.
+  # Add them after fixup has finished stripping unused RPATH entries.
+  postFixup = ''
+    patchelf --add-rpath '${lib.makeLibraryPath finalAttrs.buildInputs}' "$out/lib/libSwell.so"
+  '';
+
+  doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    # Exercise the generated runtime imports with the installed library's RPATH,
+    # without opening a display or touching REAPER's settings.
+    for group in fonts pixbuf gdk wlclient wayland xwayland; do
+      cat > check-imports.cpp <<EOF
+    #define SWELL_DEFINE_IMPORTS
+    #include "$group-imports.h"
+    int main() { return swell_load_$group() ? 0 : 1; }
+    EOF
+      $CXX check-imports.cpp -I WDL/swell -I WDL/swell/build/imports \
+        -Wl,-rpath,"$(patchelf --print-rpath "$out/lib/libSwell.so")" \
+        -ldl -o check-imports
+      env -u LD_LIBRARY_PATH ./check-imports
+    done
+    runHook postInstallCheck
+  '';
+
   meta = {
     description = "Experimental native-Wayland SWELL library for REAPER";
     homepage = "https://github.com/justinfrankel/WDL";
     changelog = "https://github.com/justinfrankel/WDL/pull/40";
     platforms = lib.platforms.linux;
   };
-}
+})
