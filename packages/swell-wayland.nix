@@ -31,6 +31,10 @@ stdenv.mkDerivation {
   src = wdlSource;
 
   postPatch = ''
+    # Nixpkgs ships the core protocol XML with the scanner, not libwayland.
+    substituteInPlace WDL/swell/Makefile \
+      --replace-fail '$(shell $(PKG_CONFIG) --variable=pkgdatadir wayland-client)/wayland.xml' \
+        '${wayland-scanner}/share/wayland/wayland.xml'
     substituteInPlace WDL/swell/swell-xwayland-bridge.cpp \
       --replace-fail '"Xwayland", socket_path.name' '"${xwayland}/bin/Xwayland", socket_path.name'
   '';
