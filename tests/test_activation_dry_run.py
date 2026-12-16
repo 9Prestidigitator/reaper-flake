@@ -64,6 +64,20 @@ run() {
         self.assertFalse(self.root.exists())
         self.assertEqual(result.stdout.count("would run:"), 3)
 
+    def test_unset_bindings_remove_rewritten_copies_only(self):
+        state = self.root / ".nix-managed/reaper-kb.ini"
+        state.parent.mkdir(parents=True)
+        state.write_text("KEY 1 74 _my_action 0\t# original\nKEY 1 74 1 102\n")
+        target = self.root / "reaper-kb.ini"
+        unrelated = b"KEY 1 74 40285 0\r\nKEY 1 74 _my_action 32060\nKEY 5 74 _my_action 0\n"
+        target.write_bytes(
+            b"KEY  1\t74 _my_action 0  # rewritten\r\n"
+            b"KEY 1 74 _my_action 0\r\nKEY 1 74 1 102\r\n" + unrelated
+        )
+        self.activate(dry_run=False)
+        self.assertEqual(target.read_bytes(), unrelated)
+        self.assertFalse(state.exists())
+
     def test_native_extension_waits_for_reapack_removal(self):
         managed = self.root / "ReaPack/.nix-managed-packages"
         managed.parent.mkdir(parents=True)

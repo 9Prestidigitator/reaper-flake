@@ -366,7 +366,27 @@ in {
               output_file=$4
 
               if [ "$file_name" = "reaper-kb.ini" ]; then
-                ${pkgs.gawk}/bin/awk 'FNR == NR { old[$0] = 1; if ($1 == "SCR") oldScr[$3, $4] = 1; if ($1 == "ACT") oldAct[$3, $4] = 1; next } ($0 in old) { next } ($1 == "SCR" && (($3, $4) in oldScr)) { next } ($1 == "ACT" && (($3, $4) in oldAct)) { next } { print }' "$state_file" "$target_file" > "$output_file"
+                ${pkgs.gawk}/bin/awk '
+                  # REAPER can rewrite comments, whitespace and line endings.
+                  # Keep the command in the identity to preserve manual rebindings.
+                  function keyId(    section) {
+                    section = $5
+                    sub(/\r$/, "", section)
+                    return $2 SUBSEP $3 SUBSEP $4 SUBSEP section
+                  }
+                  ARGIND == 1 {
+                    old[$0] = 1
+                    if ($1 == "SCR") oldScr[$3, $4] = 1
+                    if ($1 == "ACT") oldAct[$3, $4] = 1
+                    if ($1 == "KEY" && NF >= 5) oldKey[keyId()] = 1
+                    next
+                  }
+                  ($0 in old) { next }
+                  $1 == "SCR" && (($3, $4) in oldScr) { next }
+                  $1 == "ACT" && (($3, $4) in oldAct) { next }
+                  $1 == "KEY" && NF >= 5 && (keyId() in oldKey) { next }
+                  { print }
+                ' "$state_file" "$target_file" > "$output_file"
               else
                 ${pkgs.gawk}/bin/awk 'FNR == NR { old[$0] = 1; next } !($0 in old)' "$state_file" "$target_file" > "$output_file"
               fi
