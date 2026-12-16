@@ -179,6 +179,7 @@
     rightbracket = 221;
     backslash = 220;
     mousewheel = 2040;
+    horizwheel = 2008;
   };
 
   characterKeys = ["!" "\"" "#" "$" "%" "&" "'" "(" ")" "*" "+" "," "-" "." "/" ":" ";" "<" "=" ">" "?" "@" "[" "\\" "]" "^" "_" "`" "{" "|" "}" "~"];
@@ -217,6 +218,15 @@
     then builtins.getAttr normalized modifierValues
     else throw "Unsupported REAPER shortcut modifier `${modifier}`.";
 
+  # REAPER stores wheel modifiers in the event code, with 255 in the
+  # flags field. Logo selects the preceding block of eight event codes.
+  wheelOffsets = {
+    "4" = 4; # Shift
+    "8" = 1; # Ctrl
+    "16" = 2; # Alt
+    "32" = -8; # Logo
+  };
+
   parseShortcut = shortcut: let
     parts = splitString "+" shortcut;
     keyIsPlus = hasSuffix "+" shortcut;
@@ -233,11 +243,18 @@
       if builtins.elem normalizedKey characterKeys
       then 0
       else 1;
-    modifierValuesForShortcut = map modifierValueFor modifierParts;
-  in {
-    modifierFlags = baseModifierFlags + builtins.foldl' (total: modifier: total + modifier) 0 (unique modifierValuesForShortcut);
-    keyCode = keyCodeFor key;
-  };
+    modifiers = unique (map modifierValueFor modifierParts);
+    code = keyCodeFor key;
+  in
+    if builtins.elem normalizedKey ["mousewheel" "horizwheel"]
+    then {
+      modifierFlags = 255;
+      keyCode = builtins.foldl' (total: modifier: total + wheelOffsets.${toString modifier}) code modifiers;
+    }
+    else {
+      modifierFlags = baseModifierFlags + builtins.foldl' builtins.add 0 modifiers;
+      keyCode = code;
+    };
 
   sectionIdFor = section:
     if builtins.isInt section
