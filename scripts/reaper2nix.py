@@ -798,7 +798,22 @@ def parse_reapack_packages(
         )
 
     packages.sort(key=lambda package: (package["repository"], package["category"], package["name"]))
-    return {"packages": packages}, diagnostics
+    grouped: dict[str, dict[str, list[str]]] = {}
+    advanced = []
+    for package in packages:
+        if package["version"] is not None or package["pin"] or package["enablePrereleases"]:
+            advanced.append(package)
+        else:
+            categories = grouped.setdefault(package["repository"], {})
+            categories.setdefault(package["category"], []).append(package["name"])
+
+    decoded: dict[str, Any] = {}
+    if grouped:
+        decoded["packagesByRepository"] = grouped
+    if advanced or not grouped:
+        # Preserve the explicit empty managed set for an empty snapshot.
+        decoded["packages"] = advanced
+    return decoded, diagnostics
 
 
 def parse_reaper_layout(

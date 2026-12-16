@@ -535,11 +535,12 @@ size=2
             )
 
         self.assertEqual(diagnostics, [])
-        self.assertEqual(len(decoded["packages"]), 2)
-        self.assertIsNone(decoded["packages"][0]["version"])
-        self.assertEqual(decoded["packages"][1]["version"], "1.0")
-        self.assertTrue(decoded["packages"][1]["pin"])
-        self.assertTrue(decoded["packages"][1]["enablePrereleases"])
+        self.assertEqual(decoded["packagesByRepository"], {"Repo": {"Scripts": ["Latest.lua"]}})
+        self.assertEqual(len(decoded["packages"]), 1)
+        self.assertEqual(decoded["packages"][0]["version"], "1.0")
+        self.assertTrue(decoded["packages"][0]["pin"])
+        self.assertTrue(decoded["packages"][0]["enablePrereleases"])
+        self.assertNotIn("packagesByRepository", exact)
         self.assertEqual(exact["packages"][0]["version"], "2.0")
 
     def test_directory_import_merges_repositories_and_packages(self):
@@ -605,7 +606,8 @@ size=2
         self.assertIn("extensions = {", result.stdout)
         self.assertIn("reapack = {", result.stdout)
         self.assertNotIn("addDefaultRepositories", result.stdout)
-        self.assertIn('name = "Tool.lua";', result.stdout)
+        self.assertIn("packagesByRepository = {", result.stdout)
+        self.assertIn('Scripts = ["Tool.lua"];', result.stdout)
 
 
 class SourceAllowlistTests(unittest.TestCase):
