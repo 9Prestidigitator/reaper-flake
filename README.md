@@ -170,7 +170,7 @@ With REAPER closed and the module enabled, Home Manager updates managed links fo
 
 ReaImGui and js_ReaScriptAPI each accept a `package` override. Custom derivations must expose `passthru.resourcePaths`, a list of relative paths such as `UserPlugins/reaper_js_ReaScriptAPI64.so` that exist under the package root.
 
-**Already using ReaPack?** You can remove the corresponding entries from `reapack.packages` and enable the native options in one activation. Launch REAPER to let ReaPack uninstall its managed copies, then restart through the managed launcher. See the [migration steps](docs/reapack.md#switching-from-reapack-to-native-extensions) for manual installs and empty package lists.
+**Already using ReaPack?** You can remove the corresponding entries from `reapack.packagesByRepository` or `reapack.packages` and enable the native options in one activation. Launch REAPER to let ReaPack uninstall its managed copies, then restart through the managed launcher. See the [migration steps](docs/reapack.md#switching-from-reapack-to-native-extensions) for manual installs and empty package lists.
 
 ## Runtime libraries for extensions
 
@@ -217,19 +217,20 @@ programs.reaper.extensions.reapack = {
     }
   ];
 
-  packages = [
-    {
-      repository = "reaper-keys";
-      category = "Scripts";
-      name = "install-reaper-keys.lua";
-    }
-  ];
+  packagesByRepository = {
+    "Bird-Bird"."Global Sampler" = ["BirdBird_Global Sampler.lua"];
+    "reaper-keys".Scripts = ["install-reaper-keys.lua"];
+    "ReaTeam Scripts"."MIDI Editor" = [
+      "js_Mouse editing - Draw ramp.lua"
+      "js_Mouse editing - Multi tool.lua"
+    ];
+  };
 
   synchronizeOnActivation = true;
 };
 ```
 
-The package declaration is applied through ReaPack’s native transaction engine when REAPER starts. `version` is optional; `pin = true` prevents synchronization from moving a package away from the declared version. See [docs/reapack.md](docs/reapack.md) for package identity, repository settings, pins, and troubleshooting.
+ReaTeam Scripts is enabled by default. Declare custom indexes once in `repositories`, then use their exact names in `packagesByRepository`. You can also use `packages` alongside it for specific versions, pins or prereleases. ReaPack applies both declarations together when REAPER starts. See [docs/reapack.md](docs/reapack.md) for package identity, repository settings, pins, and troubleshooting.
 
 ## Themes and assets
 

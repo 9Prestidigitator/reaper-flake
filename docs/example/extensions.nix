@@ -41,53 +41,23 @@
 
         # A curated set of small, established tools for everyday editing,
         # navigation, MIDI programming, composition, and rendering.
-        packages = [
-          {
-            repository = "BirdBird ReaScript Testing";
-            category = "Global Sampler";
-            name = "BirdBird_Global Sampler.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "Items Editing";
-            name = "amagalma_Smart Crossfade.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "MIDI Editor";
-            name = "js_Mouse editing - Draw ramp.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "MIDI Editor";
-            name = "js_Mouse editing - Multi tool.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "MIDI Editor";
-            name = "js_LFO Tool (MIDI editor version, insert CCs in time selection in lane under mouse).lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "Rendering";
-            name = "cfillion_Apply render preset.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "Various";
-            name = "amagalma_Smart contextual zoom.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "Various";
-            name = "pandabot_ChordGun.lua";
-          }
-          {
-            repository = "ReaTeam Scripts";
-            category = "Various";
-            name = "rodilab_Smart select all (depending on focus, tracks selected and time selection).lua";
-          }
-        ];
+        packagesByRepository = {
+          "BirdBird ReaScript Testing"."Global Sampler" = ["BirdBird_Global Sampler.lua"];
+          "ReaTeam Scripts" = {
+            "Items Editing" = ["amagalma_Smart Crossfade.lua"];
+            "MIDI Editor" = [
+              "js_Mouse editing - Draw ramp.lua"
+              "js_Mouse editing - Multi tool.lua"
+              "js_LFO Tool (MIDI editor version, insert CCs in time selection in lane under mouse).lua"
+            ];
+            Rendering = ["cfillion_Apply render preset.lua"];
+            Various = [
+              "amagalma_Smart contextual zoom.lua"
+              "pandabot_ChordGun.lua"
+              "rodilab_Smart select all (depending on focus, tracks selected and time selection).lua"
+            ];
+          };
+        };
 
         # Synchronize the community indexes, but let users choose packages for
         # their own workflow instead of installing every new script implicitly.

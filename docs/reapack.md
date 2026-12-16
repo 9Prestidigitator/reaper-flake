@@ -13,13 +13,12 @@ programs.reaper.extensions.reapack = {
     }
   ];
 
-  packages = [
-    {
-      repository = "MPL Scripts";
-      category = "FX";
-      name = "mpl_Toggle bypass FX with latency (PDC) higher than X samples.lua";
-    }
-  ];
+  packagesByRepository = {
+    "reaper-keys".Scripts = ["install-reaper-keys.lua"];
+    "MPL Scripts".FX = [
+      "mpl_Toggle bypass FX with latency (PDC) higher than X samples.lua"
+    ];
+  };
 
   promptToUninstallObsoletePackages = true;
   synchronizeOnActivation = true;
@@ -34,16 +33,16 @@ Package changes are applied when REAPER next starts. ReaPack has no standalone c
 
 Home Manager checks the installed files in ReaPack’s registry for every native extension. If even one destination overlaps, it defers the whole extension and identifies the owning package. For example, a third-party SWS package that owns the native SWS binary path is detected regardless of its repository or package name. Packages that use completely different paths cannot be identified this way.
 
-Choose one installer per extension. If an owner is still in `reapack.packages`, activation warns and leaves its files in place. For these two known [native options](../README.md#native-reascript-extensions), the module also rejects duplicate declarations from `ReaTeam Extensions` / `API` during evaluation, even before installation.
+Choose one installer per extension. If an owner is still declared in either package option, activation warns and leaves its files in place. For these two known [native options](../README.md#native-reascript-extensions), the module also rejects duplicate declarations from `ReaTeam Extensions` / `API` during evaluation, even before installation.
 
 | ReaPack name | Native option under `programs.reaper.extensions` |
 | --- | --- |
 | `reaper_imgui.ext` | `reaimgui.enable` |
 | `js_ReaScriptAPI.ext` | `jsReaScriptAPI.enable` |
 
-For copies managed through `reapack.packages`, switch in one Home Manager activation.
+For copies managed through either package option, switch in one Home Manager activation.
 
-1. Close REAPER. Keep ReaPack enabled, remove only the corresponding entries from `reapack.packages` and enable the native options. Keep any other packages you want. If you removed the last entry, set `packages = [];`. The default `null` stops managing packages and leaves existing installations in place.
+1. Close REAPER. Keep ReaPack enabled, remove only the corresponding entries from `reapack.packages` or `reapack.packagesByRepository` and enable the native options. Keep any other packages you want. If you removed the last entry, set `packages = [];` or `packagesByRepository = {};`. Leaving both options at `null` stops managing packages and leaves existing installations in place.
 2. Activate Home Manager. A warning explains which native extensions are waiting for ReaPack. Start REAPER and let the package transaction finish.
 3. Quit REAPER and start it again through the managed launcher. It installs the native links before REAPER loads extensions. If you use a custom launcher or pass `-cfgfile`, reactivate Home Manager with REAPER closed instead.
 
@@ -76,7 +75,7 @@ The default is this flake's ReaPack package, built from the latest packaged Code
 
 The patch also atomically exports `ReaPack/reaper-flake-state.json` when the extension starts and after package transactions. This versioned, read-only snapshot lets `reaper2nix` inspect installed packages without depending on ReaPack's private SQLite schema.
 
-An unmodified upstream ReaPack binary still supports normal interactive ReaPack use and INI configuration, but it does not provide the managed-package APIs required by `packages`. The current startup runner also checks these APIs when only `synchronizeOnActivation` is enabled, so use the flake's patched build for either automated workflow.
+An unmodified upstream ReaPack binary still supports normal interactive ReaPack use and INI configuration, but it does not provide the managed-package APIs required by both package options. The current startup runner also checks these APIs when only `synchronizeOnActivation` is enabled, so use the flake's patched build for either automated workflow.
 
 ## Repositories
 
@@ -144,7 +143,16 @@ If the goal is a precise set of individually declared packages, keep repository 
 
 ### Declaration
 
+Use `packagesByRepository` for packages that should follow the latest eligible release. The first key is the configured repository name. The second is the exact category path, including any slashes. Each list contains package names from the index. Built-in repositories are available by default. Add custom repositories to `repositories` separately.
+
+You can mix grouped names with full entries in `packages` when you need a version, pin or prerelease setting.
+
 ```nix
+packagesByRepository."ReaTeam Scripts" = {
+  "Items Editing" = ["amagalma_Smart Crossfade.lua"];
+  "MIDI Editor" = ["js_Mouse editing - Multi tool.lua"];
+};
+
 packages = [
   {
     repository = "ReaTeam Scripts";
@@ -152,13 +160,13 @@ packages = [
     name = "js_Mouse editing - Draw ramp.lua";
 
     version = null;
-    pin = false;
+    pin = true;
     enablePrereleases = false;
   }
 ];
 ```
 
-Each package supports:
+Each full entry in `packages` supports these fields.
 
 - `repository`: exact configured repository name. Required.
 - `category`: exact category path from the repository index. Required.
@@ -169,7 +177,7 @@ Each package supports:
 - `enablePrereleases`: permit selecting a prerelease and enable ReaPack's
   bleeding-edge flag for this package. Defaults to `false`.
 
-The `(repository, category, name)` tuple must be unique in the list. Package fields cannot contain tabs or newlines because the activation request is tab-separated.
+The `(repository, category, name)` tuple must be unique across both options. Moving an entry between the two preserves its managed identity. Package fields cannot contain tabs or newlines because the activation request is tab-separated.
 
 One package may install many files or register many actions. Declare the package's index identity, not one of its `<source file="...">` entries.
 
@@ -183,8 +191,7 @@ the snapshot written by this flake's patched extension:
 nix run .#reaper2nix -- /path/to/reaper-resource-directory
 ```
 
-Unpinned packages are emitted with `version = null`, preserving normal ReaPack
-updates. Pinned packages retain their installed version. To freeze every
+The importer groups ordinary packages under `packagesByRepository`. Pinned packages retain their installed version in `packages`. Entries with prereleases enabled also use the full form. To freeze every
 installed version instead, pass:
 
 ```console
@@ -200,24 +207,13 @@ If the snapshot is missing, older than `registry.db`, or belongs to another
 resource directory, `reaper2nix` prints a diagnostic. Start and close REAPER to
 refresh it, then run the import again.
 
-### `null` versus an empty list
+### Unmanaged and empty package sets
 
-These have intentionally different meanings:
+Both options default to `null`, leaving existing packages untouched. Setting either option enables management of the combined set.
 
-```nix
-packages = null;
-```
+To remove all previously managed packages on the next REAPER start, set `packagesByRepository = {};` or `packages = [];` and leave the other option empty or unset. If the other option still contains packages, those packages remain managed.
 
-Disables declarative package management. Existing packages are left installed.
-This is the default.
-
-```nix
-packages = [];
-```
-
-Enables declarative package management with an empty desired set. Packages previously managed through this option are removed on the next REAPER start. Unrelated packages installed manually remain untouched.
-
-If a manually installed package is later added to `packages`, it becomes part of the managed set. Removing that declaration later will uninstall it.
+Unrelated manually installed packages remain untouched. Adding a manually installed package to either option adopts it into the managed set. Removing that declaration later will uninstall it while management remains enabled.
 
 ### Versions and pinning
 
@@ -300,7 +296,7 @@ programs.reaper.extensions.reapack.synchronizeOnActivation = true;
 
 This writes a synchronization request during every Home Manager activation. The next REAPER startup invokes `ReaPack: Synchronize packages` and removes the request once synchronization starts.
 
-Setting `packages` to any list, including `[]`, also requests synchronization before package operations. Individual package declarations therefore do not require `synchronizeOnActivation = true`.
+Setting either package option, including an empty list or set, also requests synchronization before package operations. Individual package declarations therefore do not require `synchronizeOnActivation = true`.
 
 Activation does not run ReaPack itself. REAPER must start before synchronization and package changes can occur.
 
@@ -334,7 +330,7 @@ Controls whether ReaPack prompts before removing installed packages that have be
 promptToUninstallObsoletePackages = true;
 ```
 
-This concerns packages made obsolete by repository synchronization. Removal from the declarative `packages` list is an explicit managed transaction and does not use this prompt.
+This concerns packages made obsolete by repository synchronization. Removal from the combined package set is an explicit managed transaction and does not use this prompt.
 
 All three policy options default to `null`.
 
@@ -412,7 +408,7 @@ The activation and startup sequence is:
 
 1. Home Manager writes repository and preference configuration.
 2. It creates `.nix-sync-requested` when synchronization is required.
-3. A non-null `packages` value is serialized to `.nix-package-request`.
+3. If either package option is set, the combined list is serialized to `.nix-package-request`.
 4. On the next REAPER start, the startup script waits for ReaPack's APIs.
 5. ReaPack synchronizes enabled repositories.
 6. The script queues declared installs and upgrades.
@@ -504,4 +500,4 @@ requires installing the matching patched extension.
 
 ### A package was not removed
 
-Only identities recorded in `.nix-managed-packages` are removed when omitted. Packages installed interactively or by repository-wide auto-install remain outside the declarative set unless they were later adopted through `packages`.
+Only identities recorded in `.nix-managed-packages` are removed when omitted. Packages installed interactively or by repository-wide auto-install remain outside the declarative set unless they were later adopted through either package option.
