@@ -166,9 +166,11 @@ Both packages target x86-64 and ARM64 on Linux and macOS. The same configuration
 
 To build the extensions without activating Home Manager, run `nix build .#reaimgui .#js-reascriptapi --no-link` from the flake checkout. ReaImGui builds its pinned Dear ImGui, WDL and REAPER SDK sources and generates the bindings and API reference. js_ReaScriptAPI uses the customized WDL sources from its development repository.
 
-Disabling an extension removes its managed links on the next activation with REAPER enabled. Each extension also accepts a `package` override. Custom derivations must expose `passthru.resourcePaths`, a list of relative paths such as `UserPlugins/reaper_js_ReaScriptAPI64.so` that exist under the package root.
+With REAPER closed and the module enabled, Home Manager updates managed links for SWS, ReaPack, ReaImGui and js_ReaScriptAPI on activation. Disabling an extension removes its managed links. Existing regular files and links you replaced are preserved with a warning when they block installation.
 
-**Already using ReaPack?** [Uninstall its copies first](docs/reapack.md#switching-to-native-reascript-extensions). ReaPack can continue managing other packages.
+ReaImGui and js_ReaScriptAPI each accept a `package` override. Custom derivations must expose `passthru.resourcePaths`, a list of relative paths such as `UserPlugins/reaper_js_ReaScriptAPI64.so` that exist under the package root.
+
+**Already using ReaPack?** You can remove the corresponding entries from `reapack.packages` and enable the native options in one activation. Launch REAPER to let ReaPack uninstall its managed copies, then restart through the managed launcher. See the [migration steps](docs/reapack.md#switching-to-native-reascript-extensions) for manual installs and empty package lists.
 
 ## Runtime libraries for extensions
 

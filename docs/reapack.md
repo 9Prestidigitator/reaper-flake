@@ -37,9 +37,15 @@ The [native options](../README.md#native-reascript-extensions) and ReaPack insta
 | `reaper_imgui.ext` | `reaimgui.enable` |
 | `js_ReaScriptAPI.ext` | `jsReaScriptAPI.enable` |
 
-1. Keep the native option disabled. Remove the corresponding entry from `reapack.packages`. If it was the last entry, use `packages = [];` for this activation. Setting it to `null` stops managing the list without requesting removal.
-2. Activate Home Manager, then start REAPER and let ReaPack complete the uninstall. For a manually installed copy, uninstall it in ReaPack's package browser. Check that repository-wide automatic installation will not reinstall it.
-3. Close REAPER, enable the native option and activate again. Existing regular files can block link creation, so finish uninstalling the old package before this step.
+For copies managed through `reapack.packages`, switch in one Home Manager activation.
+
+1. Close REAPER. Keep ReaPack enabled, remove only the corresponding entries from `reapack.packages` and enable the native options. Keep any other packages you want. If you removed the last entry, set `packages = [];`. The default `null` stops managing packages and leaves existing installations in place.
+2. Activate Home Manager. A warning explains which native extensions are waiting for ReaPack. Start REAPER and let the package transaction finish.
+3. Quit REAPER and start it again through the managed launcher. It installs the native links before REAPER loads extensions. If you use a custom launcher or pass `-cfgfile`, reactivate Home Manager with REAPER closed instead.
+
+If the transaction fails, the native extensions stay deferred. Check `ReaPack/reaper-flake-startup.log` and retry the launch after resolving the error. Keep ReaPack enabled and the package list explicit until the migration finishes.
+
+For manually installed copies, uninstall them in ReaPack's package browser and check that repository-wide automatic installation will not reinstall them. Home Manager preserves untracked files and warns about conflicts. After clearing any conflicts, close REAPER and activate again.
 
 To switch back, disable the native option and activate Home Manager with REAPER closed. ReaPack can then install the extension on the next launch.
 

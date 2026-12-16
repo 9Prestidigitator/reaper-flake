@@ -123,9 +123,13 @@ This prevents an updated script or custom action from leaving an older record wi
 
 ## Whole resource files and links
 
-`resourceFiles.files` installs generated whole files. `resourceLinks.files` symlinks immutable Nix-provided assets, such as theme archives, scripts, fonts, or extension resources. A file cannot be both generated and linked; the module asserts this conflict during evaluation.
+`resourceFiles.files` installs generated whole files. `resourceLinks.files` symlinks immutable Nix-provided assets, such as theme archives, scripts or fonts. A file cannot be both generated and linked; the module asserts this conflict during evaluation.
 
-For a link that would replace an existing user-owned regular file, activation refuses by default. Set `programs.reaper.resourceLinks.backupFileExtension` (or the equivalent Home Manager backup option) to request an explicit backup before replacement.
+`scripts/link_extensions.py` records native extension paths and their exact symlink targets in `.nix-managed/extension-links.json`. Activation replaces or removes a link only when its target still matches the record. On first activation it imports the old ReaScript link markers and recognizes standard SWS and ReaPack store links, including dangling links.
+
+For a [ReaPack migration](reapack.md#switching-to-native-reascript-extensions), activation checks `ReaPack/.nix-managed-packages` and defers the entire matching extension. The `.nix-managed/extension-migration` symlink identifies the pending Nix manifest. The managed launcher resumes only for that manifest, after the package request has cleared and the managed list confirms removal. ReaPack handles its own registry and file cleanup.
+
+For ordinary `resourceLinks.files` entries, activation refuses to replace an existing regular file by default. Set `programs.reaper.resourceLinks.backupFileExtension` (or the equivalent Home Manager backup option) to request an explicit backup before replacement.
 
 ## Preference contributions
 
