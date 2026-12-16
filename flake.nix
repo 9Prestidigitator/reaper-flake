@@ -96,6 +96,7 @@
             smooth6-theme = pkgs.callPackage ./packages/themes/smooth6.nix {};
             xraym-analog-theme = pkgs.callPackage ./packages/themes/xraym-analog.nix {};
             reapack = reapackPackage;
+            js-reascriptapi = pkgs.callPackage ./packages/js-reascriptapi.nix {};
             reaimgui = pkgs.callPackage ./packages/reaimgui.nix {};
             reaper-schema = reaperSchema;
             sws = pkgs.callPackage ./packages/sws {};
