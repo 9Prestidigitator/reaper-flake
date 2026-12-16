@@ -57,6 +57,10 @@ in
       hash = "sha256-9OyX5If/Kph+EJVrVPVhkCib8WF3/2wJyMjDfGyn6kc=";
     };
 
+    # Compile the embedded shader when Metal initializes. The Nix SDK does
+    # not ship Xcode's offline metal and metallib tools.
+    patches = lib.optional host.isDarwin ./reaimgui-metal.patch;
+
     nativeBuildInputs = [meson ninja pkg-config php];
     buildInputs =
       [boost freetype libjpeg libpng md4c zlib]

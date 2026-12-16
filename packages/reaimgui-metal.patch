@@ -1,0 +1,54 @@
+--- a/tools/genmetalshader.sh
++++ b/tools/genmetalshader.sh
+@@ -1,6 +1,7 @@
+ #!/bin/sh
+-set -o pipefail
+-xcrun -sdk macosx metal -c "$1" -o - \
+-  ${MACOSX_DEPLOYMENT_TARGET:+-mmacosx-version-min=$MACOSX_DEPLOYMENT_TARGET} |
+-xcrun -sdk macosx metallib - -o - |
+-xxd -i > "$2"
++set -eu
++{
++  printf 'R"metal('
++  cat "$1"
++  printf ')metal"\n'
++} > "$2"
+--- a/src/metal_renderer.mm
++++ b/src/metal_renderer.mm
+@@ -45,7 +45,7 @@
+ constexpr const char *METAL       {FPATH("Metal")},
+                      *QUARTZ_CORE {FPATH("QuartzCore")};
+
+-constexpr uint8_t SHADER_LIBRARY[] {
++constexpr char SHADER_SOURCE[] {
+ #  include "metal_shader.metal.ipp"
+ };
+
+@@ -124,12 +124,13 @@
+   depthDesc.depthCompareFunction = MTLCompareFunctionAlways;
+   m_depthStencilState = [m_device newDepthStencilStateWithDescriptor:depthDesc];
+
+-  NSError *error {};
+-  dispatch_data_t shaderData
+-    {dispatch_data_create(SHADER_LIBRARY, sizeof(SHADER_LIBRARY), nil, nil)};
+-  id<MTLLibrary> library {[m_device newLibraryWithData:shaderData error:&error]};
+-  if(error)
+-    throw backend_error {[[error localizedDescription] UTF8String]};
++  NSError *shaderError {};
++  NSString *source = [NSString stringWithUTF8String:SHADER_SOURCE];
++  id<MTLLibrary> library = [m_device newLibraryWithSource:source
++    options:nil error:&shaderError];
++  if(!library)
++    throw backend_error {shaderError ? [[shaderError localizedDescription] UTF8String]
++                                     : "failed to compile Metal shader"};
+   id<MTLFunction> vertexFunc   {getShaderFunc(library, @"vertex_main")},
+                   fragmentFunc {getShaderFunc(library, @"fragment_main")};
+
+@@ -171,6 +172,7 @@
+   colorDesc.sourceAlphaBlendFactor      = MTLBlendFactorOne;
+   colorDesc.destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+
++  NSError *error {};
+   m_renderPipelineState =
+     [m_device newRenderPipelineStateWithDescriptor:pipelineDesc error:&error];
+   if(error)
