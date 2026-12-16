@@ -7,8 +7,7 @@
     mkdir -p "$out/opt/REAPER/InstallData" "$out/share/reaper/Data" "$out/UserPlugins"
     echo seed > "$out/opt/REAPER/InstallData/seed.txt"
     echo theme > "$out/share/reaper/Data/theme.txt"
-    echo reference > "$out/reference.html"
-    echo plugin > "$out/UserPlugins/reapack.so"
+    echo plugin > "$out/UserPlugins/reaper_reapack.so"
   '';
   evaluated = lib.evalModules {
     specialArgs = {
@@ -55,9 +54,13 @@
           resourceFiles.files."generated.txt" = pkgs.writeText "generated-resource" "generated";
           resourceLinks.files."linked.txt" = pkgs.writeText "linked-resource" "linked";
           theme.packages = [fixture];
-          extensions.reaimgui = {
+          extensions.sws = {
             enable = true;
-            package = fixture // {resourcePaths = ["reference.html"];};
+            package = runCommand "test-sws" {} ''
+              mkdir -p "$out/UserPlugins" "$out/Scripts"
+              echo plugin > "$out/UserPlugins/sws.so"
+              echo script > "$out/Scripts/sws.lua"
+            '';
           };
           extensions.reapack = {
             packages = [];

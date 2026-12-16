@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import sqlite3
 import shlex
 import subprocess
 import tempfile
@@ -66,36 +67,58 @@ run() {
     def test_native_extension_waits_for_reapack_removal(self):
         managed = self.root / "ReaPack/.nix-managed-packages"
         managed.parent.mkdir(parents=True)
-        managed.write_text("ReaTeam Extensions\tAPI\treaper_imgui.ext\n")
-        reference = self.root / "reference.html"
-        reference.write_text("ReaPack copy")
+        db = sqlite3.connect(managed.with_name("registry.db"))
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE entries(id, remote, category, package);
+            CREATE TABLE files(entry, path);
+            INSERT INTO entries VALUES (2, 'ReaPack', 'Extensions', 'ReaPack.ext');
+            INSERT INTO files VALUES (2, 'UserPlugins/reaper_reapack.so');
+            INSERT INTO entries VALUES (1, 'Third Party', 'Tools', 'custom.ext');
+            INSERT INTO files VALUES (1, 'UserPlugins/sws.so');
+        """)
+        plugin = self.root / "UserPlugins/sws.so"
+        plugin.parent.mkdir()
+        plugin.write_text("ReaPack copy")
+        script = self.root / "Scripts/sws.lua"
         pending = self.root / ".nix-managed/extension-migration"
+
+        result = self.activate(dry_run=False)
+        self.assertIn("Uninstall this package manually", result.stderr)
+        self.assertTrue((self.root / "UserPlugins/reaper_reapack.so").is_symlink())
+        self.assertFalse(pending.exists())
+        self.assertFalse(script.exists())
+
+        managed.write_text("Third Party\tTools\tcustom.ext\n")
         self.activate(dry_run=False)
-        self.assertTrue(pending.is_symlink())
-        self.assertEqual(reference.read_text(), "ReaPack copy")
+        self.assertTrue(pending.is_file())
+        self.assertEqual(plugin.read_text(), "ReaPack copy")
+        self.assertFalse(script.exists())
         request = managed.with_name(".nix-package-request")
         self.assertEqual(request.read_text(), "")
 
         # Simulate the verified ReaPack transaction before reactivation.
-        reference.unlink()
+        db.executescript("DELETE FROM files WHERE entry=1; DELETE FROM entries WHERE id=1;")
+        plugin.unlink()
         managed.write_text("")
         request.unlink()
         self.activate(dry_run=False)
-        self.assertTrue(reference.is_symlink())
-        self.assertFalse(pending.is_symlink())
+        self.assertTrue(plugin.is_symlink())
+        self.assertTrue(script.is_symlink())
+        self.assertFalse(pending.exists())
 
     def test_extension_upgrade_cleanup_and_local_override(self):
         self.activate(dry_run=False)
         state = self.root / ".nix-managed/extension-links.json"
-        plugin = self.root / "UserPlugins/reapack.so"
+        plugin = self.root / "UserPlugins/reaper_reapack.so"
         installed = os.readlink(plugin)
         obsolete = plugin.with_name("obsolete.so")
         old = "/nix/store/previous-version/UserPlugins"
         plugin.unlink()
-        plugin.symlink_to(old + "/reapack.so")
+        plugin.symlink_to(old + "/reaper_reapack.so")
         obsolete.symlink_to(old + "/obsolete.so")
         state.write_text(json.dumps({
-            "UserPlugins/reapack.so": os.readlink(plugin),
+            "UserPlugins/reaper_reapack.so": os.readlink(plugin),
             "UserPlugins/obsolete.so": os.readlink(obsolete),
         }))
 
@@ -108,7 +131,7 @@ run() {
         result = self.activate(dry_run=False)
         self.assertIn("warning: Preserving", result.stderr)
         self.assertEqual(plugin.read_text(), "manual install")
-        self.assertNotIn("UserPlugins/reapack.so", json.loads(state.read_text()))
+        self.assertNotIn("UserPlugins/reaper_reapack.so", json.loads(state.read_text()))
 
     def test_dry_run_preserves_existing_configuration_and_state(self):
         self.activate(dry_run=False)

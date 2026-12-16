@@ -53,7 +53,7 @@
     else
       # ReaPack can only relinquish its files while REAPER is running.
       # Finish a verified handoff before the next managed launch.
-      if [ -L ${lib.escapeShellArg "${cfg.configPath}/.nix-managed/extension-migration"} ]; then
+      if [ -f ${lib.escapeShellArg "${cfg.configPath}/.nix-managed/extension-migration"} ]; then
         ${linkExtensions} --resume || exit 1
       fi
       exec ${lib.escapeShellArg executable} -cfgfile ${lib.escapeShellArg "${cfg.configPath}/reaper.ini"} "$@"
@@ -104,12 +104,17 @@
   enabledExtensions = lib.filterAttrs (_: ext: ext.enable && ext.package != null) cfg.extensions;
   extensionManifest = pkgs.writeText "reaper-extensions.json" (builtins.toJSON {
     store = builtins.storeDir;
-    canUninstall = cfg.extensions.reapack.enable && cfg.extensions.reapack.packages != null;
+    requested = let
+      reapack = cfg.extensions.reapack;
+    in
+      if reapack.enable && reapack.packages != null
+      then map (pkg: "${pkg.repository}\t${pkg.category}\t${pkg.name}") reapack.packages
+      else null;
     reserved = builtins.attrNames (cfg.resourceFiles.files // cfg.resourceLinks.files // cfg.lineFiles.generatedFiles);
     packages =
       mapAttrsToList (key: ext: {
         root = toString ext.package;
-        reapackName = ext.reapackName or null;
+        name = key;
         paths =
           if key == "sws"
           then ["UserPlugins" "Scripts"]
@@ -417,7 +422,7 @@ in {
                 rel_path=''${state_file#"$state_root"/}
 
                 case "$rel_path" in
-                  reaper-flake-schema.json|extension-links.json) continue ;;
+                  reaper-flake-schema.json|extension-links.json|extension-migration) continue ;;
                   *.ini)
                     [ "$rel_path" = "reaper-kb.ini" ] || continue
                     ;;
