@@ -10,6 +10,62 @@
   reaperCfg = config.programs.reaper;
   inherit (reaperLib.reaperActions) formatCustomAction formatKeyBinding formatScript;
 
+  inherit (reaperLib) reaperActions;
+  shortcutType = types.coercedTo (types.either types.int types.str) (command: {inherit command;}) (types.submodule {
+    options = {
+      command = mkOption {
+        type = types.either types.int (types.strMatching "[^[:space:]\"]+");
+        description = "Numeric action ID or named command ID.";
+      };
+      scope = mkOption {
+        type = types.enum ["local" "global" "globalTextFields"];
+        default = "local";
+        description = "Global scopes are available in main and mainAltRecording.";
+      };
+      actionName = mkOption {
+        type = types.nullOr types.singleLineStr;
+        default = null;
+        description = "Action label appended to the generated binding comment.";
+      };
+      comment = mkOption {
+        type = types.nullOr types.singleLineStr;
+        default = null;
+        description = "Replace the generated binding comment.";
+      };
+    };
+  });
+
+  expandShortcut = section: shortcut: spec: let
+    args = {
+      inherit section shortcut;
+      inherit (spec) command actionName comment;
+    };
+  in
+    if spec.scope == "local"
+    then [(reaperActions.shortcut args)]
+    else reaperActions.globalShortcut (args // {inherit (spec) scope;});
+
+  groupedBindings = lib.flatten (lib.mapAttrsToList (section: lib.mapAttrsToList (expandShortcut section)) cfg.shortcuts);
+
+  # Keep raw-only lists ordered. Check grouped shortcuts against both other
+  # grouped entries and raw records, including the extra global scope record.
+  bindingId = binding: let
+    inherit (binding) section modifierFlags keyCode;
+    legacyWheels = {
+      "248" = 2040;
+      "249" = 2041;
+      "253" = 2045;
+      "216" = 2008;
+    };
+    code =
+      if modifierFlags == 255
+      then legacyWheels.${toString keyCode} or keyCode
+      else keyCode;
+  in "${toString section}/${toString modifierFlags}/${toString code}";
+  groupedById = builtins.groupBy bindingId groupedBindings;
+  rawById = builtins.groupBy bindingId cfg.keyBindings;
+  conflicts = lib.filterAttrs (id: entries: length entries > 1 || builtins.hasAttr id rawById) groupedById;
+
   rawBindingType = types.submodule {
     options = {
       modifierFlags = mkOption {
@@ -264,6 +320,31 @@
   scriptResourceLinks = builtins.listToAttrs (map (script: nameValuePair (scriptResourcePath script) script.source) scriptsWithSources);
 in {
   options.programs.reaper.actions = {
+    shortcuts = mkOption {
+      type = types.submodule {
+        options = lib.mapAttrs (section: _:
+          mkOption {
+            type = types.attrsOf shortcutType;
+            default = {};
+            description = "Keyboard and wheel shortcuts for the `${section}` action section.";
+          })
+        reaperActions.sections;
+      };
+      default = {};
+      example = literalExpression ''
+        {
+          main.J = 40285;
+          main."Shift+M" = { command = 40716; scope = "global"; };
+          midiEditor."Ctrl+Mousewheel" = 40431;
+        }
+      '';
+      description = ''
+        Shortcuts grouped by action section. Each key maps to a command ID
+        or a record with command, scope, actionName and comment. These merge
+        with keyBindings and must be unique within their section.
+      '';
+    };
+
     keyBindings = mkOption {
       type = types.listOf rawBindingType;
       default = [];
@@ -296,6 +377,12 @@ in {
 
   config = {
     assertions = [
+      {
+        assertion = conflicts == {};
+        message =
+          "Conflicting REAPER shortcuts in actions.shortcuts or actions.keyBindings (section/flags/key): "
+          + lib.concatStringsSep ", " (lib.mapAttrsToList (id: entries: "${id} (${(builtins.head entries).comment})") conflicts);
+      }
       {
         assertion = length configuredScriptIds == length (unique configuredScriptIds);
         message = "REAPER action scripts must not reuse the same commandId in the same section.";
@@ -359,7 +446,7 @@ in {
       lineFiles.files."reaper-kb.ini" =
         (map (script: formatScript (lineScript script)) cfg.scripts)
         ++ (map (action: formatCustomAction (lineCustomAction action)) cfg.customActions)
-        ++ (map formatKeyBinding cfg.keyBindings)
+        ++ (map formatKeyBinding (cfg.keyBindings ++ groupedBindings))
         ++ cfg.rawLines;
 
       resourceLinks.files = scriptResourceLinks;
