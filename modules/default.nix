@@ -27,6 +27,8 @@
       else null;
   };
 
+  linkExtensions = "${pkgs.python3}/bin/python3 ${../scripts/link_extensions.py} ${lib.escapeShellArg cfg.configPath} ${extensionManifest}";
+
   launcher = executable: ''
     #!${pkgs.runtimeShell}
     has_cfgfile=0
@@ -49,6 +51,11 @@
     if [ "$has_cfgfile" -eq 1 ]; then
       exec ${lib.escapeShellArg executable} "$@"
     else
+      # ReaPack can only relinquish its files while REAPER is running.
+      # Finish a verified handoff before the next managed launch.
+      if [ -L ${lib.escapeShellArg "${cfg.configPath}/.nix-managed/extension-migration"} ]; then
+        ${linkExtensions} --resume || exit 1
+      fi
       exec ${lib.escapeShellArg executable} -cfgfile ${lib.escapeShellArg "${cfg.configPath}/reaper.ini"} "$@"
     fi
   '';
@@ -97,16 +104,20 @@
   enabledExtensions = lib.filterAttrs (_: ext: ext.enable && ext.package != null) cfg.extensions;
   extensionManifest = pkgs.writeText "reaper-extensions.json" (builtins.toJSON {
     store = builtins.storeDir;
+    canUninstall = cfg.extensions.reapack.enable && cfg.extensions.reapack.packages != null;
     reserved = builtins.attrNames (cfg.resourceFiles.files // cfg.resourceLinks.files // cfg.lineFiles.generatedFiles);
-    packages = mapAttrsToList (key: ext: {
-      root = toString ext.package;
-      paths =
-        if key == "sws"
-        then ["UserPlugins" "Scripts"]
-        else if key == "reapack"
-        then ["UserPlugins"]
-        else ext.package.resourcePaths or (throw "programs.reaper.extensions.${key}.package must expose passthru.resourcePaths");
-    }) enabledExtensions;
+    packages =
+      mapAttrsToList (key: ext: {
+        root = toString ext.package;
+        reapackName = ext.reapackName or null;
+        paths =
+          if key == "sws"
+          then ["UserPlugins" "Scripts"]
+          else if key == "reapack"
+          then ["UserPlugins"]
+          else ext.package.resourcePaths or (throw "programs.reaper.extensions.${key}.package must expose passthru.resourcePaths");
+      })
+      enabledExtensions;
   });
 
   currentFilePredicate = fileNames:
@@ -307,7 +318,7 @@ in {
               copy_seed_tree ${lib.escapeShellArg "${cfg.package}/opt/REAPER/InstallData"} "$reaper_resource_path"
             ''}
 
-            ${pkgs.python3}/bin/python3 ${../scripts/link_extensions.py} "$reaper_resource_path" ${extensionManifest}
+            ${linkExtensions}
 
             write_ini() {
               file_name=$1

@@ -7,6 +7,7 @@
     mkdir -p "$out/opt/REAPER/InstallData" "$out/share/reaper/Data" "$out/UserPlugins"
     echo seed > "$out/opt/REAPER/InstallData/seed.txt"
     echo theme > "$out/share/reaper/Data/theme.txt"
+    echo reference > "$out/reference.html"
     echo plugin > "$out/UserPlugins/reapack.so"
   '';
   evaluated = lib.evalModules {
@@ -54,7 +55,12 @@
           resourceFiles.files."generated.txt" = pkgs.writeText "generated-resource" "generated";
           resourceLinks.files."linked.txt" = pkgs.writeText "linked-resource" "linked";
           theme.packages = [fixture];
+          extensions.reaimgui = {
+            enable = true;
+            package = fixture // {resourcePaths = ["reference.html"];};
+          };
           extensions.reapack = {
+            packages = [];
             enable = true;
             package = fixture;
             synchronizeOnActivation = true;

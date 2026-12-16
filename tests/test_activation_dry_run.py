@@ -63,6 +63,27 @@ run() {
         self.assertFalse(self.root.exists())
         self.assertEqual(result.stdout.count("would run:"), 3)
 
+    def test_native_extension_waits_for_reapack_removal(self):
+        managed = self.root / "ReaPack/.nix-managed-packages"
+        managed.parent.mkdir(parents=True)
+        managed.write_text("ReaTeam Extensions\tAPI\treaper_imgui.ext\n")
+        reference = self.root / "reference.html"
+        reference.write_text("ReaPack copy")
+        pending = self.root / ".nix-managed/extension-migration"
+        self.activate(dry_run=False)
+        self.assertTrue(pending.is_symlink())
+        self.assertEqual(reference.read_text(), "ReaPack copy")
+        request = managed.with_name(".nix-package-request")
+        self.assertEqual(request.read_text(), "")
+
+        # Simulate the verified ReaPack transaction before reactivation.
+        reference.unlink()
+        managed.write_text("")
+        request.unlink()
+        self.activate(dry_run=False)
+        self.assertTrue(reference.is_symlink())
+        self.assertFalse(pending.is_symlink())
+
     def test_extension_upgrade_cleanup_and_local_override(self):
         self.activate(dry_run=False)
         state = self.root / ".nix-managed/extension-links.json"

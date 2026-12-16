@@ -38,6 +38,12 @@
 in {
   options.programs.reaper.extensions =
     lib.mapAttrs (_: spec: {
+      reapackName = lib.mkOption {
+        internal = true;
+        readOnly = true;
+        type = lib.types.str;
+        default = spec.reapackName;
+      };
       enable = lib.mkEnableOption "the native ${spec.name} extension";
       package = lib.mkOption {
         type = lib.types.nullOr lib.types.package;

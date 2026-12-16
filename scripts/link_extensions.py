@@ -67,10 +67,47 @@ def legacy_links(root, store):
                 yield path, str(target)
 
 
-def reconcile(root, manifest):
+def reconcile(root, manifest_path, resume=False):
+    pending = root / ".nix-managed/extension-migration"
+    reapack = root / "ReaPack"
+    if resume and (
+        not pending.is_symlink()
+        or pending.readlink() != manifest_path
+        or (reapack / ".nix-package-request").exists()
+    ):
+        return
+
+    manifest = json.loads(manifest_path.read_text())
+    # The startup runner updates this list only after verifying the transaction.
+    # Never replace ReaPack files or edit its registry behind its back.
+    managed_list = reapack / ".nix-managed-packages"
+    identities = (
+        set(managed_list.read_text().splitlines()) if managed_list.is_file() else set()
+    )
+    ready = []
+    waiting = []
+    for package in manifest["packages"]:
+        name = package["reapackName"]
+        if name and f"ReaTeam Extensions\tAPI\t{name}" in identities:
+            waiting.append(name)
+        else:
+            ready.append(package)
+    if resume and (waiting or not managed_list.is_file()):
+        return
+    if waiting:
+        guidance = (
+            "Start REAPER to complete the ReaPack uninstall, then restart it or reactivate Home Manager."
+            if manifest["canUninstall"]
+            else "Enable ReaPack and remove these entries from its managed package list (use [] for an empty list)."
+        )
+        print(
+            f"warning: Deferring native installation of {', '.join(waiting)}. {guidance}",
+            file=sys.stderr,
+        )
+
     state = root / ".nix-managed/extension-links.json"
     reserved = {relative(name) for name in manifest["reserved"]}
-    desired = collect_links(manifest["packages"], reserved)
+    desired = collect_links(ready, reserved)
     migrating = not state.exists()
     if not migrating:
         previous = {relative(k): v for k, v in json.loads(state.read_text()).items()}
@@ -97,7 +134,8 @@ def reconcile(root, manifest):
             continue
         if not owned and (linked is not None or dest.exists()):
             print(
-                f"warning: Preserving existing file or link at {dest}; skipping {source}",
+                f"warning: Preserving existing file or link at {dest}. "
+                "Uninstall or move the existing copy and reactivate to use the native version.",
                 file=sys.stderr,
             )
             continue
@@ -115,6 +153,10 @@ def reconcile(root, manifest):
     with tempfile.NamedTemporaryFile("w", dir=state.parent, delete=False) as tmp:
         json.dump(managed, tmp, indent=2, sort_keys=True)
     os.replace(tmp.name, state)
+    if pending.is_symlink():
+        pending.unlink()
+    if waiting and manifest["canUninstall"]:
+        pending.symlink_to(manifest_path)
     if migrating:
         old = state.parent / "reascript-links"
         if old.is_dir() and not old.is_symlink():
@@ -124,4 +166,4 @@ def reconcile(root, manifest):
 
 
 if __name__ == "__main__":
-    reconcile(Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text()))
+    reconcile(Path(sys.argv[1]), Path(sys.argv[2]), "--resume" in sys.argv[3:])
