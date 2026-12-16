@@ -232,6 +232,8 @@ Shortcut strings use `+` between modifiers and the final key.
 "Space"
 ```
 
+Use `Mousewheel` for vertical scrolling and `HorizWheel` for horizontal scrolling. Both accept modifiers, for example `Ctrl+Shift+Mousewheel`. REAPER stores these events with flags 255 and encodes the modifiers in the key code. The helper generates the codes saved by the Actions dialog (2040 for a plain vertical wheel, 2008 for horizontal). On Linux, REAPER 7.86 also reads legacy codes 248, 249, 253 and 216 with flags 255 as Mousewheel, Ctrl+Mousewheel, Ctrl+Shift+Mousewheel and HorizWheel respectively. Existing raw bindings are left unchanged.
+
 Supported modifiers:
 
 | Name                                     |
