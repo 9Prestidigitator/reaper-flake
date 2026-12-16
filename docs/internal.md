@@ -118,8 +118,9 @@ Activation removes records owned by the prior generation, preserves all other li
 
 - `SCR` records are replaced by section and command ID.
 - `ACT` records are replaced by section and command ID.
+- `KEY` records are matched by modifier flags, key code, command ID and section.
 
-This prevents an updated script or custom action from leaving an older record with the same REAPER identity behind. `KEY` records are managed as exact lines; the ordering of current generated bindings is preserved because REAPER resolves duplicate shortcuts by their final record.
+Activation removes every copy of a previously managed binding with the same four fields, even when REAPER rewrites the comment, spacing or line ending. A different command on the same shortcut remains untouched. Current bindings retain their generated order because REAPER resolves duplicate shortcuts by their final record.
 
 ## Whole resource files and links
 

@@ -63,6 +63,8 @@ To disable a factory shortcut, bind it to command `0`.
 programs.reaper.actions.shortcuts.main.Space = 0;
 ```
 
+When you change or remove a shortcut, activation removes all copies of the previous binding that match its modifier flags, key code, command ID and section. Differences in comments, spacing and line endings are ignored. A manual assignment to a different command survives.
+
 Removing the managed override restores REAPER's factory default only when no other custom `KEY` record for that same shortcut and section remains. Restart REAPER after activation so it reloads `reaper-kb.ini`.
 
 ## Options
