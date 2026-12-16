@@ -28,12 +28,20 @@ in
     nativeBuildInputs = lib.optional host.isLinux pkg-config;
     buildInputs = lib.optional host.isLinux gtk3;
 
+    # TARGET_OS_MAC is also defined on modern macOS. The bundled libraries
+    # use it to select classic Mac fallbacks (a dummy fdopen and <fp.h>).
+    postPatch = lib.optionalString host.isDarwin ''
+      for header in WDL/zlib/zutil.h WDL/libpng/pngpriv.h; do
+        substituteInPlace "$header" --replace-fail ' || defined(TARGET_OS_MAC)' ""
+      done
+    '';
+
     # Upstream ships a customized WDL/LICE tree and no build system.
     # WDL requires signed char even on ARM, where GCC defaults to unsigned.
     buildPhase = ''
       runHook preBuild
       printf '%s\n' WDL/libpng/*.c ${lib.optionalString host.isAarch64 "WDL/libpng/arm/*.c"} WDL/jpeglib/*.c WDL/zlib/*.c kuba/zip.c |
-        xargs -P "$NIX_BUILD_CORES" -n1 "$CC" -std=gnu11 -fsigned-char -O2 -fPIC -c
+        xargs -P "$NIX_BUILD_CORES" -n1 "$CC" -std=gnu11 -IWDL/zlib -fsigned-char -O2 -fPIC -c
 
       "$CXX" -std=c++17 -fsigned-char -O2 -fPIC -DSWELL_PROVIDED_BY_APP \
         -IWDL/swell -IWDL/lice -IWDL/jpeglib -IWDL/libpng -IWDL/zlib \
