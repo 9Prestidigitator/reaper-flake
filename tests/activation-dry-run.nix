@@ -72,6 +72,41 @@
       }
     ];
   };
+  withActions = actions:
+    (evaluated.extendModules {
+      modules = [{programs.reaper.actions = actions;}];
+    }).config;
+  shortcuts = {
+    main = {
+      J = 40285;
+      "Shift+M" = {
+        command = 40716;
+        scope = "global";
+      };
+      "Ctrl+Mousewheel" = 989;
+    };
+    midiEditor = {
+      J = "custom_action";
+      "Ctrl+Mousewheel" = {
+        command = 40431;
+        actionName = "Zoom";
+      };
+    };
+  };
+  raw = {
+    modifierFlags = 255;
+    keyCode = 200;
+    command = 42;
+  };
+  bindings = withActions {
+    inherit shortcuts;
+    keyBindings = [raw];
+  };
+  lines = bindings.programs.reaper.lineFiles.files."reaper-kb.ini";
+  collision = withActions {
+    inherit shortcuts;
+    keyBindings = [(raw // {keyCode = 249;})];
+  };
   withPackages = settings:
     (evaluated.extendModules {
       modules = [{programs.reaper.extensions.reapack = settings;}];
@@ -96,6 +131,16 @@
     (map (name: evaluated.config.home.activation.${name}.data)
       ["reaper" "reaperThemePackages" "reaperReapack"]));
 in
+  assert lib.all (a: a.assertion) bindings.assertions;
+  assert lib.all (prefix: lib.any (lib.hasPrefix prefix) lines) [
+    "KEY 1 74 40285 0"
+    "KEY 1 74 _custom_action 32060"
+    "KEY 5 77 40716 0"
+    "KEY 5 77 1 102"
+    "KEY 255 2041 40431 32060"
+    "KEY 255 200 42 0"
+  ];
+  assert lib.any (a: !a.assertion && lib.hasInfix "Conflicting REAPER shortcuts" a.message) collision.assertions;
   assert mixed.home.activation.reaperReapack.data == flat.home.activation.reaperReapack.data;
   assert lib.any (a: !a.assertion && lib.hasInfix "unique repository" a.message) duplicate.assertions;
     runCommand "reaper-activation-dry-run-tests" {
