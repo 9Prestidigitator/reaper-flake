@@ -127,7 +127,9 @@ This prevents an updated script or custom action from leaving an older record wi
 
 `scripts/link_extensions.py` records native extension paths and their exact symlink targets in `.nix-managed/extension-links.json`. Activation replaces or removes a link only when its target still matches the record. On first activation it imports the old ReaScript link markers and recognizes standard SWS and ReaPack store links, including dangling links.
 
-For a [ReaPack migration](reapack.md#switching-to-native-reascript-extensions), activation checks `ReaPack/.nix-managed-packages` and defers the entire matching extension. The `.nix-managed/extension-migration` symlink identifies the pending Nix manifest. The managed launcher resumes only for that manifest, after the package request has cleared and the managed list confirms removal. ReaPack handles its own registry and file cleanup.
+For a [ReaPack migration](reapack.md#switching-from-reapack-to-native-extensions), activation opens `ReaPack/registry.db` read-only and matches native destinations against registered file paths. It ignores ReaPack’s self-registration for its own binary because ReaPack also registers a Nix-provided link. If the registry cannot be read, activation warns and leaves extension links unchanged.
+
+Only packages in `ReaPack/.nix-managed-packages` that were removed from an explicit package list qualify for automatic migration. The `.nix-managed/extension-migration` file records the manifest and pending package identities. The launcher checks that the manifest still matches, the request has cleared and the managed list confirms removal. It checks registry ownership again before linking. ReaPack handles its own registry and file cleanup.
 
 For ordinary `resourceLinks.files` entries, activation refuses to replace an existing regular file by default. Set `programs.reaper.resourceLinks.backupFileExtension` (or the equivalent Home Manager backup option) to request an explicit backup before replacement.
 

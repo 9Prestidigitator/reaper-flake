@@ -2,7 +2,7 @@
 
 This directory is a complete REAPER Home Manager configuration that can also be imported as a reusable module. Its direct inputs are `nixpkgs`, Home Manager, and `reaper-flake`.
 
-If you previously installed js_ReaScriptAPI or ReaImGui through ReaPack, follow the [migration steps](../reapack.md#switching-to-native-reascript-extensions) before using this example.
+If you previously installed js_ReaScriptAPI or ReaImGui through ReaPack, follow the [migration steps](../reapack.md#switching-from-reapack-to-native-extensions) before using this example.
 
 The enabled example is an opinionated, community-informed music-production setup. It combines the strongest recurring recommendations with portable ergonomic choices that make the flake's capabilities concrete:
 

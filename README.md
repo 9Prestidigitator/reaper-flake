@@ -170,7 +170,7 @@ With REAPER closed and the module enabled, Home Manager updates managed links fo
 
 ReaImGui and js_ReaScriptAPI each accept a `package` override. Custom derivations must expose `passthru.resourcePaths`, a list of relative paths such as `UserPlugins/reaper_js_ReaScriptAPI64.so` that exist under the package root.
 
-**Already using ReaPack?** You can remove the corresponding entries from `reapack.packages` and enable the native options in one activation. Launch REAPER to let ReaPack uninstall its managed copies, then restart through the managed launcher. See the [migration steps](docs/reapack.md#switching-to-native-reascript-extensions) for manual installs and empty package lists.
+**Already using ReaPack?** You can remove the corresponding entries from `reapack.packages` and enable the native options in one activation. Launch REAPER to let ReaPack uninstall its managed copies, then restart through the managed launcher. See the [migration steps](docs/reapack.md#switching-from-reapack-to-native-extensions) for manual installs and empty package lists.
 
 ## Runtime libraries for extensions
 

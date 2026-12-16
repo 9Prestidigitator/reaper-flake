@@ -28,9 +28,13 @@ programs.reaper.extensions.reapack = {
 
 Package changes are applied when REAPER next starts. ReaPack has no standalone command-line interface, so Home Manager writes a request and REAPER processes it through ReaPack's native transaction engine.
 
-## Switching to native ReaScript extensions
+<a id="switching-to-native-reascript-extensions"></a>
 
-The [native options](../README.md#native-reascript-extensions) and ReaPack install files at the same paths. Choose one installer per extension. The module rejects simultaneous declarations of the corresponding `ReaTeam Extensions` / `API` package and native option.
+## Switching from ReaPack to native extensions
+
+Home Manager checks the installed files in ReaPack’s registry for every native extension. If even one destination overlaps, it defers the whole extension and identifies the owning package. For example, a third-party SWS package that owns the native SWS binary path is detected regardless of its repository or package name. Packages that use completely different paths cannot be identified this way.
+
+Choose one installer per extension. If an owner is still in `reapack.packages`, activation warns and leaves its files in place. For these two known [native options](../README.md#native-reascript-extensions), the module also rejects duplicate declarations from `ReaTeam Extensions` / `API` during evaluation, even before installation.
 
 | ReaPack name | Native option under `programs.reaper.extensions` |
 | --- | --- |
