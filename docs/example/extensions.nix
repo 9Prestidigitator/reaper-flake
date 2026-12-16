@@ -5,6 +5,10 @@
 }: {
   programs.reaper = {
     extensions = {
+      # If upgrading an existing ReaPack setup, see ../reapack.md first.
+      reaimgui.enable = true;
+      jsReaScriptAPI.enable = true;
+
       reapack = {
         enable = true;
         addDefaultRepositories = true;
@@ -38,11 +42,6 @@
         # A curated set of small, established tools for everyday editing,
         # navigation, MIDI programming, composition, and rendering.
         packages = [
-          {
-            repository = "ReaTeam Extensions";
-            category = "API";
-            name = "js_ReaScriptAPI.ext";
-          }
           {
             repository = "BirdBird ReaScript Testing";
             category = "Global Sampler";

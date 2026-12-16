@@ -9,6 +9,8 @@ Declarative REAPER packages and Home Manager configuration with Nix.
 [![REAPER 7.86](https://img.shields.io/badge/REAPER-7.86-informational)](https://www.reaper.fm/)
 [![ReaPack 1.2.6](https://img.shields.io/badge/ReaPack-1.2.6-informational)](https://reapack.com/)
 [![SWS 2.14.0.7](https://img.shields.io/badge/SWS-2.14.0.7-informational)](https://www.sws-extension.org/)
+[![ReaImGui 0.10.0.5](https://img.shields.io/badge/ReaImGui-0.10.0.5-informational)](https://codeberg.org/cfillion/reaimgui)
+[![js_ReaScriptAPI 1.310](https://img.shields.io/badge/js__ReaScriptAPI-1.310-informational)](https://github.com/juliansader/js_ReaScriptAPI)
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
@@ -17,7 +19,7 @@ Declarative REAPER packages and Home Manager configuration with Nix.
   <a href="#option-coverage">Option coverage</a>
 </p>
 
-reaper-flake provides a Home Manager module for configuring REAPER on NixOS, other Linux systems, and macOS. It also packages REAPER, ReaPack, SWS, themes, and the experimental [Wayland SWELL library](#native-wayland-swell).
+reaper-flake provides a Home Manager module for configuring REAPER on NixOS, other Linux systems, and macOS. It also packages REAPER, ReaPack, SWS, ReaImGui, js_ReaScriptAPI, themes, and the experimental [Wayland SWELL library](#native-wayland-swell).
 
 The module updates only the values declared in Nix. REAPER remains free to manage its other settings and runtime state, so you can continue using the GUI for options that are not yet exposed.
 
@@ -143,12 +145,37 @@ nix run .#reaper2nix -- --options programs.reaper.preferences ~/.config/REAPER
 
 The importer reads ReaPack repositories and preferences from `reapack.ini`. The patched ReaPack extension separately exports its installed-package registry into a versioned snapshot that `reaper2nix` can read without accessing ReaPack's SQLite database directly. Start REAPER once with the patched extension installed before importing ReaPack package state. See [docs/reapack.md](docs/reapack.md) for snapshot and version behavior, and [docs/internal.md](docs/internal.md) for schema and adapter details.
 
+## Native ReaScript extensions
+
+Enable either extension independently. Both default to disabled. Nix builds both extensions from pinned upstream source. Home Manager links their files into the managed REAPER resource directory. They work without ReaPack, including on the first launch.
+
+```nix
+programs.reaper = {
+  enable = true;
+  extensions = {
+    reaimgui.enable = true;
+    jsReaScriptAPI.enable = true;
+  };
+};
+```
+
+- [ReaImGui](https://codeberg.org/cfillion/reaimgui) includes the Lua and Python bindings, `gfx2imgui.lua`, a demo script and the API reference. To run the demo, load `Scripts/ReaTeam Extensions/API/ReaImGui_Demo.lua` from the Actions window.
+- [js_ReaScriptAPI](https://github.com/juliansader/js_ReaScriptAPI) adds window, drawing and input functions.
+
+Both packages target x86-64 and ARM64 on Linux and macOS. The same configuration works on all four targets. If a package is unavailable on the host platform, Home Manager warns and skips that extension. No extra `programs.reaper.packages` entries are needed for these builds.
+
+To build the extensions without activating Home Manager, run `nix build .#reaimgui .#js-reascriptapi --no-link` from the flake checkout. ReaImGui builds its pinned Dear ImGui, WDL and REAPER SDK sources and generates the bindings and API reference. js_ReaScriptAPI uses the customized WDL sources from its development repository.
+
+Disabling an extension removes its managed links on the next activation with REAPER enabled. Each extension also accepts a `package` override. Custom derivations must expose `passthru.resourcePaths`, a list of relative paths such as `UserPlugins/reaper_js_ReaScriptAPI64.so` that exist under the package root.
+
+**Already using ReaPack?** [Uninstall its copies first](docs/reapack.md#switching-to-native-reascript-extensions). ReaPack can continue managing other packages.
+
 ## Runtime libraries for extensions
 
 On Linux, some community extensions and plug-ins expect libraries such as GTK or libpng to be available through the process environment. Add the required Nix packages to `programs.reaper.packages`; the REAPER wrapper adds their `lib` directories to `LD_LIBRARY_PATH` while preserving its existing value. This option is ignored on macOS:
 
 ```nix
-# ReaImGui dependencies
+# Example for a manually installed ReaImGui binary
 programs.reaper.packages = with pkgs; [
   freetype
   libpng
@@ -189,16 +216,6 @@ programs.reaper.extensions.reapack = {
   ];
 
   packages = [
-    {
-      repository = "ReaTeam Extensions";
-      category = "API";
-      name = "js_ReaScriptAPI.ext";
-    }
-    {
-      repository = "ReaTeam Extensions";
-      category = "API";
-      name = "reaper_imgui.ext";
-    }
     {
       repository = "reaper-keys";
       category = "Scripts";
@@ -276,6 +293,8 @@ programs.reaper.swell.colortheme = {
 | `reaper`            | 7.86     | REAPER                                              |
 | `reapack` (patched) | 1.2.6    | ReaPack with the managed-package API                |
 | `sws`               | 2.14.0.7 | SWS/S&M Extension                                   |
+| `reaimgui`          | 0.10.0.5 | ReaImGui extension, bindings, demo and reference     |
+| `js-reascriptapi`   | 1.310    | js_ReaScriptAPI extension                           |
 | `swell-wayland`     | Locked WDL PR #40 merge | Experimental native-Wayland SWELL library for Linux (upstream WDL + PR #40) |
 
 The flake’s package outputs target `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, and `aarch64-darwin` where the upstream package supports them. REAPER is proprietary software; enable unfree packages in the Nixpkgs configuration used to build it.

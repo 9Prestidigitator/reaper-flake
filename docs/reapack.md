@@ -28,6 +28,21 @@ programs.reaper.extensions.reapack = {
 
 Package changes are applied when REAPER next starts. ReaPack has no standalone command-line interface, so Home Manager writes a request and REAPER processes it through ReaPack's native transaction engine.
 
+## Switching to native ReaScript extensions
+
+The [native options](../README.md#native-reascript-extensions) and ReaPack install files at the same paths. Choose one installer per extension. The module rejects simultaneous declarations of the corresponding `ReaTeam Extensions` / `API` package and native option.
+
+| ReaPack name | Native option under `programs.reaper.extensions` |
+| --- | --- |
+| `reaper_imgui.ext` | `reaimgui.enable` |
+| `js_ReaScriptAPI.ext` | `jsReaScriptAPI.enable` |
+
+1. Keep the native option disabled. Remove the corresponding entry from `reapack.packages`. If it was the last entry, use `packages = [];` for this activation. Setting it to `null` stops managing the list without requesting removal.
+2. Activate Home Manager, then start REAPER and let ReaPack complete the uninstall. For a manually installed copy, uninstall it in ReaPack's package browser. Check that repository-wide automatic installation will not reinstall it.
+3. Close REAPER, enable the native option and activate again. Existing regular files can block link creation, so finish uninstalling the old package before this step.
+
+To switch back, disable the native option and activate Home Manager with REAPER closed. ReaPack can then install the extension on the next launch.
+
 ## Extension package
 
 ### `enable`
