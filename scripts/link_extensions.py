@@ -149,7 +149,7 @@ def reconcile(root, manifest_path, resume=False):
                     "Launch REAPER to finish removal, then restart or reactivate."
                 )
             elif requested is not None and identity in requested:
-                guidance = "Remove this entry from reapack.packages and reactivate."
+                guidance = "Remove this entry from packages or packagesByRepository and reactivate."
             elif identity in identities:
                 guidance = "Enable ReaPack and specify reapack.packages ([] if empty) to request removal."
             else:

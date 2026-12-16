@@ -422,7 +422,44 @@ in {
       '';
     };
 
+    packagesByRepository = mkOption {
+      type = types.nullOr (types.attrsOf (types.attrsOf (types.listOf types.str)));
+      default = null;
+      example = literalExpression ''
+        {
+          "ReaTeam Scripts"."MIDI Editor" = [
+            "js_Mouse editing - Draw ramp.lua"
+            "js_Mouse editing - Multi tool.lua"
+          ];
+        }
+      '';
+      description = ''
+        Package names grouped by configured repository name and exact category
+        path. Declare custom indexes separately in `repositories`. Entries use
+        the default package settings and combine with `packages`. Set both
+        options to null to leave packages unmanaged. An empty set with no
+        other declarations requests removal of previously managed packages.
+      '';
+    };
+
     packages = mkOption {
+      # Normalize once so validation, native migration and the startup request
+      # all see the same list, including an explicitly empty managed set.
+      apply = packages:
+        if cfg.packagesByRepository == null
+        then packages
+        else let
+          expand = repository: category: names:
+            map (name: {
+              inherit repository category name;
+              version = null;
+              pin = false;
+              enablePrereleases = false;
+            })
+            names;
+          grouped = lib.mapAttrsToList (repository: lib.mapAttrsToList (expand repository)) cfg.packagesByRepository;
+        in
+          lib.optionals (packages != null) packages ++ lib.flatten grouped;
       type = types.nullOr (types.listOf packageType);
       default = null;
       example = literalExpression ''
@@ -437,7 +474,7 @@ in {
       description = ''
         Declaratively managed individual ReaPack packages, identified by the
         exact repository name, category path, and package name from the
-        repository index. null leaves package installation unmanaged. A list
+        repository index. Combined with `packagesByRepository`. A list
         installs or updates its entries and removes packages that were present
         in this option on a previous activation but are no longer listed.
 

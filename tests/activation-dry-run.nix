@@ -63,7 +63,7 @@
             '';
           };
           extensions.reapack = {
-            packages = [];
+            packagesByRepository = {};
             enable = true;
             package = fixture;
             synchronizeOnActivation = true;
@@ -72,15 +72,37 @@
       }
     ];
   };
+  withPackages = settings:
+    (evaluated.extendModules {
+      modules = [{programs.reaper.extensions.reapack = settings;}];
+    }).config;
+  tool = {
+    repository = "My Repo";
+    category = "Scripts/MIDI";
+    name = "Tool.lua";
+  };
+  pinned =
+    tool
+    // {
+      name = "Pinned.lua";
+      pin = true;
+      version = "1.0";
+    };
+  grouped = {packagesByRepository."My Repo"."Scripts/MIDI" = [tool.name];};
+  mixed = withPackages (grouped // {packages = [pinned];});
+  flat = withPackages {packages = [pinned tool];};
+  duplicate = withPackages (grouped // {packages = [tool];});
   activation = pkgs.writeText "reaper-test-activation.json" (builtins.toJSON
     (map (name: evaluated.config.home.activation.${name}.data)
       ["reaper" "reaperThemePackages" "reaperReapack"]));
 in
-  runCommand "reaper-activation-dry-run-tests" {
-    nativeBuildInputs = [pkgs.python3];
-    ACTIVATION_ENTRIES = activation;
-    TEST_SHELL = pkgs.runtimeShell;
-  } ''
-    python3 ${./test_activation_dry_run.py} -v
-    touch "$out"
-  ''
+  assert mixed.home.activation.reaperReapack.data == flat.home.activation.reaperReapack.data;
+  assert lib.any (a: !a.assertion && lib.hasInfix "unique repository" a.message) duplicate.assertions;
+    runCommand "reaper-activation-dry-run-tests" {
+      nativeBuildInputs = [pkgs.python3];
+      ACTIVATION_ENTRIES = activation;
+      TEST_SHELL = pkgs.runtimeShell;
+    } ''
+      python3 ${./test_activation_dry_run.py} -v
+      touch "$out"
+    ''

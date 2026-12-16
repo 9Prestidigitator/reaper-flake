@@ -33,7 +33,7 @@
       reapack.packages;
   in {
     assertion = !duplicate;
-    message = "Remove ${spec.reapackName} from extensions.reapack.packages before enabling native ${spec.name}.";
+    message = "Remove ${spec.reapackName} from ReaPack packages or packagesByRepository before enabling native ${spec.name}.";
   };
 in {
   options.programs.reaper.extensions =
