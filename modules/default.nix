@@ -94,6 +94,21 @@
     meta = cfg.basePackage.meta or {};
   };
 
+  enabledExtensions = lib.filterAttrs (_: ext: ext.enable && ext.package != null) cfg.extensions;
+  extensionManifest = pkgs.writeText "reaper-extensions.json" (builtins.toJSON {
+    store = builtins.storeDir;
+    reserved = builtins.attrNames (cfg.resourceFiles.files // cfg.resourceLinks.files // cfg.lineFiles.generatedFiles);
+    packages = mapAttrsToList (key: ext: {
+      root = toString ext.package;
+      paths =
+        if key == "sws"
+        then ["UserPlugins" "Scripts"]
+        else if key == "reapack"
+        then ["UserPlugins"]
+        else ext.package.resourcePaths or (throw "programs.reaper.extensions.${key}.package must expose passthru.resourcePaths");
+    }) enabledExtensions;
+  });
+
   currentFilePredicate = fileNames:
     concatStringsSep "\n" (map (fileName: ''
         [ "$file_name" = ${lib.escapeShellArg fileName} ] && return 0
@@ -292,37 +307,7 @@ in {
               copy_seed_tree ${lib.escapeShellArg "${cfg.package}/opt/REAPER/InstallData"} "$reaper_resource_path"
             ''}
 
-            link_tree() {
-              src=$1
-              dst=$2
-
-              [ -d "$src" ] || return 0
-              mkdir -p "$dst"
-
-              # Link immutable package resources without taking over user-created files.
-              find "$src" -mindepth 1 -print | while IFS= read -r src_path; do
-                rel_path=''${src_path#"$src"/}
-                dst_path="$dst/$rel_path"
-
-                if [ -d "$src_path" ]; then
-                  mkdir -p "$dst_path"
-                elif [ -e "$dst_path" ] && [ ! -L "$dst_path" ]; then
-                  :
-                else
-                  mkdir -p "$(dirname "$dst_path")"
-                  ln -sfn "$src_path" "$dst_path"
-                fi
-              done
-            }
-
-            ${optionalString cfg.extensions.reapack.enable ''
-              link_tree ${lib.escapeShellArg "${cfg.extensions.reapack.package}/UserPlugins"} "$reaper_resource_path/UserPlugins"
-            ''}
-
-            ${optionalString cfg.extensions.sws.enable ''
-              link_tree ${lib.escapeShellArg "${cfg.extensions.sws.package}/UserPlugins"} "$reaper_resource_path/UserPlugins"
-              link_tree ${lib.escapeShellArg "${cfg.extensions.sws.package}/Scripts"} "$reaper_resource_path/Scripts"
-            ''}
+            ${pkgs.python3}/bin/python3 ${../scripts/link_extensions.py} "$reaper_resource_path" ${extensionManifest}
 
             write_ini() {
               file_name=$1
@@ -420,9 +405,8 @@ in {
               find "$state_root" -type f -print | while IFS= read -r state_file; do
                 rel_path=''${state_file#"$state_root"/}
 
-                [ "$rel_path" = "reaper-flake-schema.json" ] && continue
-
                 case "$rel_path" in
+                  reaper-flake-schema.json|extension-links.json) continue ;;
                   *.ini)
                     [ "$rel_path" = "reaper-kb.ini" ] || continue
                     ;;

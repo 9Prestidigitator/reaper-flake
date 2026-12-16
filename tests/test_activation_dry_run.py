@@ -63,6 +63,32 @@ run() {
         self.assertFalse(self.root.exists())
         self.assertEqual(result.stdout.count("would run:"), 3)
 
+    def test_extension_upgrade_cleanup_and_local_override(self):
+        self.activate(dry_run=False)
+        state = self.root / ".nix-managed/extension-links.json"
+        plugin = self.root / "UserPlugins/reapack.so"
+        installed = os.readlink(plugin)
+        obsolete = plugin.with_name("obsolete.so")
+        old = "/nix/store/previous-version/UserPlugins"
+        plugin.unlink()
+        plugin.symlink_to(old + "/reapack.so")
+        obsolete.symlink_to(old + "/obsolete.so")
+        state.write_text(json.dumps({
+            "UserPlugins/reapack.so": os.readlink(plugin),
+            "UserPlugins/obsolete.so": os.readlink(obsolete),
+        }))
+
+        self.activate(dry_run=False)
+        self.assertEqual(os.readlink(plugin), installed)
+        self.assertFalse(obsolete.is_symlink())
+
+        plugin.unlink()
+        plugin.write_text("manual install")
+        result = self.activate(dry_run=False)
+        self.assertIn("warning: Preserving", result.stderr)
+        self.assertEqual(plugin.read_text(), "manual install")
+        self.assertNotIn("UserPlugins/reapack.so", json.loads(state.read_text()))
+
     def test_dry_run_preserves_existing_configuration_and_state(self):
         self.activate(dry_run=False)
         self.assertIn("test=managed", (self.root / "reaper.ini").read_text())
