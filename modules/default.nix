@@ -112,6 +112,7 @@ in {
     ./menus.nix
 
     ./extensions/sws.nix
+    ./extensions/reascript.nix
     ./extensions/reapack-schema.nix
     ./extensions/reapack.nix
 
