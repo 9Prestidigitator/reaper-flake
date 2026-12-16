@@ -241,6 +241,8 @@ Supported modifiers:
 | `Alt`, `Option`                          |
 | `Win`, `Super`, `Meta`, `Cmd`, `Command` |
 
+Navigation names such as `Left`, `PageUp`, `Home`, `Insert`, and `Delete` select the dedicated navigation keys. Earlier versions generated keypad codes for these names. To keep the old bindings, prefix the name with `Numpad` (for example, `Ctrl+NumpadLeft`). Raw key codes are unchanged.
+
 Supported keys include letters, numbers, function keys, keypad keys, arrows, and common control keys:
 
 ```nix

@@ -20,6 +20,41 @@
       modifierFlags = 0;
     })
     expectedKeyCodes;
+  # Captured in REAPER 7.86 on Linux. The lower codes select keypad keys.
+  navigation = {
+    PageUp = 32801;
+    PageDown = 32802;
+    End = 32803;
+    Home = 32804;
+    Left = 32805;
+    Up = 32806;
+    Right = 32807;
+    Down = 32808;
+    Insert = 32813;
+    Delete = 32814;
+  };
+  checkNavigation = key: code: let
+    plain = bindingFor key;
+    keypad = bindingFor "Numpad${key}";
+    midi = reaperActions.shortcut {
+      shortcut = "Ctrl+${key}";
+      section = "midiEditor";
+      command = 2020;
+    };
+    global = reaperActions.globalShortcut {
+      shortcut = "Shift+${key}";
+      command = 2019;
+    };
+  in
+    plain.keyCode
+    == code
+    && plain.modifierFlags == 1
+    && keypad.keyCode == code - 32768
+    && midi.keyCode == code
+    && midi.modifierFlags == 9
+    && midi.section == 32060
+    && map (entry: entry.section) global == [0 102]
+    && builtins.all (entry: entry.keyCode == code && entry.modifierFlags == 5) global;
   dollar = bindingFor "$";
   physicalDollar = bindingFor "Shift+4";
   controlDollar = bindingFor "Ctrl+$";
@@ -27,6 +62,7 @@
   physicalPlus = bindingFor "Shift+plus";
 in
   assert actual == expected;
+  assert lib.all lib.id (lib.mapAttrsToList checkNavigation navigation);
   assert dollar.keyCode == 36;
   assert dollar.modifierFlags == 0;
   assert physicalDollar.keyCode == 52;
