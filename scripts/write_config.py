@@ -27,6 +27,53 @@ class ManagedState:
     legacy: bool = False
 
 
+class ReaperNames:
+    """Resolve reaper.ini identities to their on-disk spelling before merging."""
+
+    def __init__(self, lines: list[Line]):
+        self.sections: dict[str, str] = {}
+        self.keys: dict[tuple[str, str], str] = {}
+        self.duplicates: set[str] = set()
+        self.duplicate_keys: set[tuple[str, str]] = set()
+        for line in lines:
+            section = line.section or ""
+            if HEADER_RE.match(line.text):
+                if section.lower() in self.sections:
+                    self.duplicates.add(section.lower())
+                self.sections[section.lower()] = section
+            elif line.key is not None:
+                identity = (section.lower(), line.key.lower())
+                if identity in self.keys:
+                    self.duplicate_keys.add(identity)
+                self.keys[identity] = line.key
+
+    def section(self, name: str) -> str:
+        if name.lower() in self.duplicates:
+            raise ValueError(
+                f"Duplicate sections matching [{name}] in reaper.ini. "
+                "Back up the file and consolidate them before activation."
+            )
+        return self.sections.setdefault(name.lower(), name)
+
+    def key(self, section: str, key: str) -> str:
+        identity = (section.lower(), key.lower())
+        if identity in self.duplicate_keys:
+            raise ValueError(f"Duplicate keys matching [{section}].{key} in reaper.ini")
+        return self.keys.setdefault(identity, key)
+
+    def resolve(self, mapping: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        result: dict[str, dict[str, Any]] = {}
+        for name, entries in mapping.items():
+            section = self.section(name)
+            resolved = result.setdefault(section, {})
+            for key, value in entries.items():
+                spelling = self.key(section, key)
+                if spelling in resolved and resolved[spelling] != value:
+                    raise ValueError(f"Conflicting values for [{section}].{spelling} in reaper.ini")
+                resolved[spelling] = value
+        return result
+
+
 def is_entry_line(text: str) -> bool:
     stripped = text.lstrip()
     return "=" in text and not stripped.startswith(("#", ";", "["))
@@ -437,6 +484,32 @@ def main():
     ):
         raise ValueError("replaceSections must be a list of section names")
     replacement_sections = set(replacements)
+    remove_sections_value = payload.get("removeSections", [])
+    remove_sections_set = (
+        {str(section) for section in remove_sections_value}
+        if isinstance(remove_sections_value, list)
+        else set()
+    )
+
+    # Other formats (menus, ReaPack, etc.) have their own naming rules.
+    if args.target.name == "reaper.ini":
+        names = ReaperNames(lines)
+        current_sections = names.resolve(current_sections)
+        current_bitfields = names.resolve(current_bitfields)
+        previous.sections = names.resolve(previous.sections)
+        previous.bitfields = names.resolve(previous.bitfields)
+        current_mutable_keys = {
+            (names.section(section), names.key(section, key))
+            for section, key in current_mutable_keys
+        }
+        replacement_sections = {names.section(name) for name in replacement_sections}
+        remove_sections_set = {names.section(name) for name in remove_sections_set}
+        for section, entries in current_bitfields.items():
+            overlap = entries.keys() & current_sections.get(section, {}).keys()
+            if overlap:
+                raise ValueError(
+                    f"Both direct and bitfield ownership for [{section}].{min(overlap)}"
+                )
     conflicts = replacement_sections & (
         current_bitfields.keys() | previous.bitfields.keys()
     )
@@ -468,12 +541,6 @@ def main():
     )
     lines = apply_managed_values(lines, bitfield_updates)
     lines = apply_managed_values(lines, current_sections, current_mutable_keys)
-    remove_sections_value = payload.get("removeSections", [])
-    remove_sections_set = (
-        {str(section) for section in remove_sections_value}
-        if isinstance(remove_sections_value, list)
-        else set()
-    )
     lines = remove_sections(lines, remove_sections_set)
 
     save_target(args.target, lines)

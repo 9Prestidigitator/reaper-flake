@@ -326,12 +326,46 @@
       ];
     };
 
+  mixedCase = mask:
+    (lib.evalModules {
+      specialArgs = reaperLib // {inherit pkgs reaperLib;};
+      modules = [
+        ../modules/ini.nix
+        {
+          options.assertions = lib.mkOption {type = lib.types.listOf lib.types.unspecified;};
+          config.programs.reaper.ini.contributions = [
+            {
+              kind = "bitfield";
+              section = "REAPER";
+              key = "Flags";
+              mask = 1;
+              value = 1;
+              optionPath = "test.first";
+            }
+            {
+              kind = "bitfield";
+              section = "reaper";
+              key = "flags";
+              inherit mask;
+              value = mask;
+              optionPath = "test.second";
+            }
+          ];
+        }
+      ];
+    }).config;
   evaluated = evaluate false;
   aliasIni = (evaluate true).config.programs.reaper.ini;
   ini = evaluated.config.programs.reaper.ini;
   sections = ini.sections.reaper;
   bitfields = ini.bitfields.reaper;
 in
+  assert lib.any (entry: !entry.assertion && lib.hasInfix "bitfield conflict" entry.message) (mixedCase 1).assertions;
+  assert (mixedCase 2).programs.reaper.ini.bitfields.reaper.flags
+  == {
+    mask = 3;
+    value = 3;
+  };
   assert aliasIni.sections == ini.sections;
   assert aliasIni.bitfields == ini.bitfields;
   assert sections.splashanim == 0;

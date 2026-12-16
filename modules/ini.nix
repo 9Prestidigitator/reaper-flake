@@ -180,8 +180,19 @@
           };
       };
 
-  bitfieldMappings = filter (contribution: contribution.kind == "bitfield") contributions;
-  bitfieldContributions = filter (contribution: contribution.kind == "bitfield" && contribution.configured) contributions;
+  # REAPER matches section and key names without regard to case. Compare
+  # masks under that same identity even when modules use different spellings.
+  bitfieldMappings = map (entry:
+    if entry.file == "reaper.ini"
+    then
+      entry
+      // {
+        section = lib.toLower entry.section;
+        key = lib.toLower entry.key;
+      }
+    else entry)
+  (filter (contribution: contribution.kind == "bitfield") contributions);
+  bitfieldContributions = filter (entry: entry.configured) bitfieldMappings;
 
   groupBitfieldContributions = contributions:
     builtins.foldl'

@@ -281,7 +281,71 @@ class MutableValueTests(WriterTestCase):
         self.assertIn("paths=/nix/path;/user/path", text)
 
 
+class ReaperCaseTests(WriterTestCase):
+    def test_mixed_case_is_idempotent_and_preserves_unmanaged_content(self):
+        self.target.write_text("[reaper]\n; keep\nkeep=42\nOfflineInact=5\n[other]\nkeep=1\n")
+        payload = {"sections": {"REAPER": {"vuupdfreq": "60", "offlineinact": "0"}}}
+        for _ in range(2):
+            self.run_writer(payload)
+            self.assertEqual(
+                self.target.read_text(),
+                "[reaper]\n; keep\nkeep=42\nOfflineInact=0\nvuupdfreq=60\n[other]\nkeep=1\n",
+            )
+
+    def test_case_change_across_generations_and_release(self):
+        self.run_writer({"sections": {"REAPER": {"Old": "1", "Edited": "2"}}})
+        self.target.write_text("[Reaper]\nOLD=1\nedited=3\n")
+        self.run_writer({"sections": {"reaper": {"old": "4"}}})
+        self.assertEqual(self.target.read_text(), "[Reaper]\nOLD=4\nedited=3\n")
+        self.run_writer({})
+        self.assertEqual(self.target.read_text(), "[Reaper]\nedited=3\n")
+
+    def test_mutable_paths_and_released_bits_use_disk_spelling(self):
+        self.target.write_text("[REAPER]\nVstPath=/user\nFlags=8\n")
+        self.run_writer({
+            "sections": {"reaper": {"vstpath": "/managed"}},
+            "mutableKeys": {"Reaper": ["VSTPATH"]},
+            "bitfields": {"reaper": {"flags": {"mask": 2, "value": 2}}},
+        })
+        self.assertEqual(self.target.read_text(), "[REAPER]\nVstPath=/managed;/user\nFlags=10\n")
+        self.target.write_text("[reaper]\nFLAGS=14\n")
+        self.run_writer({})
+        self.assertEqual(self.target.read_text(), "[reaper]\nFLAGS=12\n")
+
+    def test_case_variants_in_one_payload_share_a_section(self):
+        self.run_writer({"sections": {"REAPER": {"a": "1"}, "reaper": {"b": "2"}}})
+        self.assertEqual(self.target.read_text(), "[REAPER]\na=1\nb=2\n")
+
+    def test_ambiguity_fails_before_writing_state_or_target(self):
+        payload = {"sections": {"reaper": {"x": "1"}}}
+        self.run_writer(payload)
+        state = self.state.read_bytes()
+        for content, request in [
+            ("[reaper]\nx=1\n[REAPER]\ny=2\n", payload),
+            ("[reaper]\nx=1\nX=2\n", payload),
+            ("[reaper]\n", {"sections": {"reaper": {"x": "1", "X": "2"}}}),
+            ("[reaper]\n", {**payload, "bitfields": {"REAPER": {"X": {"mask": 1, "value": 1}}}}),
+        ]:
+            with self.subTest(content=content, request=request):
+                self.target.write_text(content)
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    self.run_writer(request)
+                self.assertIn("ValueError", error.exception.stderr)
+                self.assertEqual(self.target.read_text(), content)
+                self.assertEqual(self.state.read_bytes(), state)
+
+    def test_other_files_keep_exact_matching(self):
+        self.target = self.directory / "reapack.ini"
+        self.target.write_text("[Repo]\nName=original\n")
+        self.run_writer({"sections": {"repo": {"name": "new"}}})
+        self.assertEqual(self.target.read_text(), "[Repo]\nName=original\n\n[repo]\nname=new\n")
+
+
 class SectionReplacementTests(WriterTestCase):
+    def setUp(self):
+        super().setUp()
+        self.target = self.directory / "reaper-menu.ini"
+
     @staticmethod
     def menu_payload(entries=None):
         return {

@@ -56,6 +56,8 @@ programs.reaper.ini.files.<file>.<section>.<key>
 
 The first targets `reaper.ini`; the second targets another INI file such as `reaper-menu.ini` or `reapack.ini`. `modules/ini.nix` collects all contributions and creates an immutable JSON payload for each target. During activation, `scripts/write_config.py` applies that payload to the mutable file.
 
+In `reaper.ini`, the writer matches sections and keys case-insensitively and keeps their existing spelling. This includes keys owned by previous generations. REAPER 7.86 on Linux discarded the earlier section's settings when it loaded a file containing both `[reaper]` and `[REAPER]`. If a managed name is ambiguous, activation stops before writing that file or its state. Back up the file before starting REAPER, then consolidate duplicate sections and keys, retaining the values you want. Other INI formats retain exact matching.
+
 For every managed key, the writer:
 
 1. Parses the target while preserving comments, blank lines, order, and
