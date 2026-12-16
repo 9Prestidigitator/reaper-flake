@@ -86,46 +86,23 @@ in {
       }
     ];
 
-    keyBindings = with reaperActions;
-      bindings [
-        (shortcut {
-          shortcut = "Space";
-          command = commands.transport.play;
-          actionName = "Transport: Play";
-        })
-        (shortcut {
-          shortcut = "Ctrl+Alt+C";
-          command = "RS_toggle_click";
-          actionName = "Custom: toggle click";
-        })
-        (shortcut {
-          shortcut = "Ctrl+Alt+B";
-          command = "RS_toggle_selected_track_fx";
-          actionName = "Custom: toggle FX bypass on selected tracks";
-        })
-        (shortcut {
-          shortcut = "Ctrl+Alt+R";
-          command = "RS_create_region_from_time_selection";
-          actionName = "Custom: create named region from time selection";
-        })
-        (shortcut {
-          shortcut = "Ctrl+Alt+S";
-          command = "CA_stop_and_save_project";
-          actionName = "Custom: stop and save project";
-        })
+    shortcuts.main = {
+      Space = reaperActions.commands.transport.play;
+      "Ctrl+Alt+C" = "RS_toggle_click";
+      "Ctrl+Alt+B" = "RS_toggle_selected_track_fx";
+      "Ctrl+Alt+R" = "RS_create_region_from_time_selection";
+      "Ctrl+Alt+S" = "CA_stop_and_save_project";
 
-        (globalShortcut {
-          shortcut = "Ctrl+Alt+Space";
-          command = commands.transport.stop;
-          scope = "global";
-          actionName = "Transport: Stop";
-        })
-        (globalShortcut {
-          shortcut = "Shift+M";
-          command = 40716;
-          actionName = "Toggle midi editor";
-          scope = "global";
-        })
-      ];
+      "Ctrl+Alt+Space" = {
+        command = reaperActions.commands.transport.stop;
+        scope = "global";
+        actionName = "Transport: Stop";
+      };
+      "Shift+M" = {
+        command = 40716;
+        scope = "global";
+        actionName = "Toggle MIDI editor";
+      };
+    };
   };
 }

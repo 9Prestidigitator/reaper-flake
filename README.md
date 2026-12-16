@@ -106,7 +106,7 @@ For a larger configuration covering themes, layouts, menus, actions, preferences
 ## What it supports
 
 - REAPER preferences, including INI values and shared bitfields.
-- Keyboard shortcuts, action sections, custom actions, and scripts.
+- [Keyboard and mousewheel shortcuts grouped by action section](docs/actions.md#group-shortcuts-by-action-section), custom actions, and scripts.
 - Menus, context menus, main and MIDI toolbars, floating toolbars, submenus, labels, and toolbar flags.
 - Windows, docks, panels, transport placement, and layout state.
 - ReaPack repositories, synchronization settings, and individual packages.

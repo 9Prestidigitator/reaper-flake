@@ -2,23 +2,41 @@
 
 This module writes managed lines to `reaper-kb.ini`.
 
-Use `programs.reaper.actions.keyBindings` for keyboard shortcuts, `programs.reaper.actions.scripts` for ReaScript action registrations, `programs.reaper.actions.customActions` for sequential custom actions, and `programs.reaper.actions.rawLines` for advanced `reaper-kb.ini` lines.
+## Group shortcuts by action section
 
-## Basic Shape
+Use `programs.reaper.actions.shortcuts` to bind keyboard and wheel gestures directly. Each section has its own shortcuts, so the same gesture can run different commands in Main and the MIDI editor.
 
 ```nix
-{reaperActions, ...}: {
-  programs.reaper.actions.keyBindings = with reaperActions; bindings [
-    (shortcut {
-      shortcut = "Ctrl+Space";
-      command = commands.transport.play;
-      actionName = "Transport: Play";
-    })
-  ];
-}
+programs.reaper.actions.shortcuts = {
+  main = {
+    J = 40285;
+    K = 40286;
+    "Alt+Shift+P" = "_REAPACK_BROWSE";
+    "Shift+M" = {
+      command = 40716;
+      scope = "global";
+      actionName = "Toggle MIDI editor";
+    };
+    Mousewheel = 989;
+  };
+
+  midiEditor = {
+    Mousewheel = 40432;
+    "Ctrl+Mousewheel" = 40431;
+    "Alt+Mousewheel" = 40430;
+  };
+};
 ```
 
-This writes a managed `KEY` line to `reaper-kb.ini`.
+Use an integer for a built-in command or a string for an extension, custom action or registered script. A record requires `command` and accepts three optional fields.
+
+- `actionName` adds a label to the generated comment in `reaper-kb.ini`.
+- `comment` replaces the entire generated comment.
+- `scope` defaults to `"local"`. In `main` and `mainAltRecording`, use `"global"` or `"globalTextFields"` to generate the extra scope record.
+
+The [sections](#sections) and [keys](#keys) below apply to grouped shortcuts and the existing helpers. Use `Mousewheel` and `HorizWheel` for the two wheel axes. The command determines what turning the wheel does. For example, the MIDI editor bindings above zoom horizontally with Ctrl and vertically with Alt.
+
+You can keep `keyBindings` for raw codes and helper-generated records alongside `shortcuts`. Move each binding only once. Existing `scripts`, `customActions` and `rawLines` declarations work unchanged.
 
 ## Overrides and Conflicts
 
@@ -37,18 +55,12 @@ programs.reaper.actions.keyBindings = with reaperActions; bindings [
 
 A binding is unique within its action section by its modifier flags and key code. The same shortcut in different sections, such as Main and MIDI editor, does not conflict.
 
-If two `KEY` lines define the same shortcut in the same section, REAPER uses the last one. This module preserves the order of `keyBindings`, so the later declaration wins. Avoid duplicates: the module does not currently reject them, and a manually managed `KEY` line for the same shortcut can make the resulting file harder to reason about.
+Home Manager rejects a grouped shortcut that collides with another grouped shortcut or a `keyBindings` entry. The check compares encoded keys, so aliases such as `Ctrl+J` and `Control+J` conflict. It also recognizes the [verified legacy wheel codes](#keys). Raw-only lists retain their existing order and last-binding-wins behavior. The check does not inspect `rawLines` or unmanaged records.
 
-To explicitly disable a factory-default shortcut, bind it to command `0`:
+To disable a factory shortcut, bind it to command `0`.
 
 ```nix
-programs.reaper.actions.keyBindings = with reaperActions; bindings [
-  (shortcut {
-    shortcut = "Space";
-    command = 0;
-    actionName = "Unbind factory-default Space shortcut";
-  })
-];
+programs.reaper.actions.shortcuts.main.Space = 0;
 ```
 
 Removing the managed override restores REAPER's factory default only when no other custom `KEY` record for that same shortcut and section remains. Restart REAPER after activation so it reloads `reaper-kb.ini`.
@@ -172,7 +184,7 @@ programs.reaper.actions.keyBindings = with reaperActions; bindings [
 
 ## Sections
 
-Use `reaperActions.sections.*` when binding outside the main action list.
+Use the section name directly under `shortcuts`. For raw records and helper calls, use `reaperActions.sections.*`.
 
 | Helper                                    | REAPER section     |
 | ----------------------------------------- | ------------------ |
