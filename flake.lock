@@ -46,11 +46,11 @@
     "wdl": {
       "flake": false,
       "locked": {
-        "lastModified": 1797538681,
-        "narHash": "sha256-Zs4JYQw9xpyGuE7lvmCvcBUnBm2WI932E6mJvobxSAw=",
+        "lastModified": 1797550222,
+        "narHash": "sha256-JD9gm+d4x+KcXiL1C9QPhEjB7dLxAVi1oIFAZ/wZgR8=",
         "owner": "justinfrankel",
         "repo": "WDL",
-        "rev": "ce876f976a4b4fc1e43c1765a4fc8600ade39087",
+        "rev": "67b84bfd2fb112c18e13c8d6c0daf1aece6a7a37",
         "type": "github"
       },
       "original": {
