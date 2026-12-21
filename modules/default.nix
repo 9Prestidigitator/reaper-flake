@@ -365,7 +365,14 @@ in {
               target_file=$3
               output_file=$4
 
-              if [ "$file_name" = "reaper-kb.ini" ]; then
+              if [ "$file_name" = "reaper-env-colors.ini" ]; then
+                # REAPER rewrites the list with CRLF when preferences are saved.
+                ${pkgs.gawk}/bin/awk '
+                  { line = $0; sub(/\r$/, "", line) }
+                  ARGIND == 1 { old[line] = 1; next }
+                  !(line in old)
+                ' "$state_file" "$target_file" > "$output_file"
+              elif [ "$file_name" = "reaper-kb.ini" ]; then
                 ${pkgs.gawk}/bin/awk '
                   # REAPER can rewrite comments, whitespace and line endings.
                   # Keep the command in the identity to preserve manual rebindings.
@@ -421,7 +428,7 @@ in {
               find "$state_root" -type f -name '*.ini' -print | while IFS= read -r state_ini; do
                 rel_path=''${state_ini#"$state_root"/}
 
-                [ "$rel_path" = "reaper-kb.ini" ] && continue
+                case "$rel_path" in reaper-kb.ini|reaper-env-colors.ini) continue ;; esac
                 is_current_ini_file "$rel_path" && continue
 
                 target_ini="$reaper_resource_path/$rel_path"
@@ -443,9 +450,8 @@ in {
 
                 case "$rel_path" in
                   reaper-flake-schema.json|extension-links.json|extension-migration) continue ;;
-                  *.ini)
-                    [ "$rel_path" = "reaper-kb.ini" ] || continue
-                    ;;
+                  reaper-kb.ini|reaper-env-colors.ini) ;;
+                  *.ini) continue ;;
                 esac
 
                 is_current_line_file "$rel_path" && continue

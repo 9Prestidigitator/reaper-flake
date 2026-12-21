@@ -539,6 +539,20 @@ def parse_reaper_mouse(
     return decoded, consumed, diagnostics
 
 
+def parse_envelope_colors(lines: list[str]) -> list[dict[str, Any]]:
+    rules = []
+    for index, line in enumerate(lines, 1):
+        record = re.fullmatch(r"COLOR\s+([01])\s+(.+)\s+([0-9a-fA-F]{6})", line.strip())
+        if not record:
+            print(f"# Unsupported envelope color rule on line {index}")
+            continue
+        enabled, match, rgb = record.groups()
+        if len(match) >= 2 and match[0] in "\"'`" and match[-1] == match[0]:
+            match = match[1:-1]
+        rules.append({"enable": enabled == "1", "match": match, "color": "#" + rgb})
+    return rules
+
+
 def parse_reaper_kb(lines: list[str]) -> tuple[dict[str, list[Any]], list[str]]:
     """Decode supported reaper-kb.ini records into public action options."""
 
@@ -1175,6 +1189,10 @@ def main() -> int:
                 semantically_consumed.update(
                     (file_name, section, key) for section, key in consumed
                 )
+            elif adapter == "reaper-env-colors":
+                rules = parse_envelope_colors(line_file(resource_dir, file_name))
+                if rules:
+                    merge_tree(semantic_collections, {"preferences": {"appearance": {"envelopeColors": rules}}})
             elif adapter == "reaper-kb":
                 lines = line_file(resource_dir, file_name)
                 if not lines:

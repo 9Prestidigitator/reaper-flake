@@ -23,6 +23,7 @@
       ../modules/preferences/general
       ../modules/preferences/project
       ../modules/preferences/audio
+      ../modules/line-files.nix
       ../modules/preferences/appearance
       ../modules/preferences/editing-behavior
       ../modules/preferences/media

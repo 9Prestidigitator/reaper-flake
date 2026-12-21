@@ -15,7 +15,12 @@
   cfg = config.programs.reaper.preferences.appearance;
 in {
   imports = [
+    ./envelope-colors.nix
+    ./fades-crossfades.nix
+    ./media-item-buttons.nix
     ./media-items.nix
+    ./peaks-waveforms.nix
+    ./track-meters.nix
     ./ruler-grid.nix
     ./track-control-panels.nix
     ./zoom-scroll-offset.nix
@@ -179,6 +184,20 @@ in {
       '';
     };
   };
+  # REAPER omits these keys at their factory values. Seed only missing keys
+  # so a single checkbox does not reset the other controls sharing its key.
+  config.programs.reaper.ini.bitfieldDefaults.reaper = {
+    envlanes = 23;
+    itemicons = 16765;
+    itemoverlap_offspct = 100;
+    labelitems2 = 15;
+    peaksedges = 7;
+    relativeedges = 1;
+    showpeaks = 3;
+    tcpalign = 1;
+    tinttcp = 1537;
+  };
+
   config.programs.reaper.ini.contributions =
     reaperPreference.contributions [
       {

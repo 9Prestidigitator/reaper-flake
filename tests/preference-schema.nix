@@ -66,6 +66,7 @@
         ../modules/preferences/general
         ../modules/preferences/project
         ../modules/preferences/audio
+        ../modules/line-files.nix
         ../modules/preferences/appearance
         ../modules/preferences/editing-behavior
         ../modules/preferences/control-osc-web.nix
@@ -85,6 +86,49 @@
 
           config.programs.reaper.preferences = {
             appearance = {
+              mediaItemButtons = {
+                displayButtons.itemProperties = "resampledOrPhaseInverted";
+                volumeControls = "both";
+                itemVolumeHandle = "center";
+              };
+              fadesCrossfades = {
+                showFadeInOutHandle = "belowWidth";
+                showFadeCurveHandle = false;
+                fadeInOutHandleMaximumWidth = 16;
+              };
+              peaksWaveforms = {
+                sampleView = "dotsAndSinc";
+                displayMidiCcLanesInArrangeView = "combined";
+                tintMediaItemWaveformPeaks.trackColor = false;
+                tintMediaItemBackground.trackColor = true;
+              };
+              trackMeters = {
+                meterMinimumValue = -54;
+                meterMaximumValue = -10;
+                displayPreFaderLevels = true;
+                makeObviousThatTrackInputIsClickable = false;
+              };
+              zoomScrollOffset.limitHorizontalZoomScrollToProjectStart = true;
+              zoomScrollOffset.disableMousewheelVerticalZoomForTracksThatArePinnedInArrangeView = false;
+              envelopeColors = [
+                {
+                  match = "Volume OR Pan";
+                  color = "#20A0FF";
+                }
+                {
+                  match = "John's";
+                  color = "#00CC00";
+                }
+                {
+                  match = ''A "name"'';
+                  color = "#00000A";
+                }
+                {
+                  match = "Wet";
+                  color = "#ffaa00";
+                  enable = false;
+                }
+              ];
               rulerGrid = {
                 rulerLabelSpacing = 75;
                 gridLines =
@@ -399,6 +443,43 @@ in
   assert sections.splashanim == 0;
   assert sections.autoclosetrackwnds == 0;
   assert sections.cpuallowed == 21;
+  assert evaluated.config.programs.reaper.lineFiles.files."reaper-env-colors.ini"
+  == [
+    ''COLOR 1 "Volume OR Pan" 20a0ff''
+    "COLOR 1 John's 00cc00"
+    "COLOR 1 'A \"name\"' 00000a"
+    "COLOR 0 Wet ffaa00"
+  ];
+  assert sections.itemvolmode == 1;
+  assert sections.itemfadehandle_maxwidth == 16;
+  assert sections.sampleedges == 33;
+  assert sections.vuminvol == -54;
+  assert sections.vumaxvol == -10;
+  assert bitfields.itemicons
+  == {
+    mask = 2103296 + 1064960 + 98304 + 16777216;
+    value = 2097152 + 1064960 + 32768 + 16777216;
+  };
+  assert bitfields.peaksedges
+  == {
+    mask = 96;
+    value = 64;
+  };
+  assert bitfields.tinttcp
+  == {
+    mask = 12;
+    value = 12;
+  };
+  assert bitfields.nometers
+  == {
+    mask = 1028;
+    value = 1028;
+  };
+  assert bitfields.vscrollflag
+  == {
+    mask = 7;
+    value = 3;
+  };
   assert sections.rulerlabelspacing == 75;
   assert sections.gridinbg == 2;
   assert sections.gridinbg2 == 1;

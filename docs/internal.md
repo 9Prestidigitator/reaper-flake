@@ -91,14 +91,14 @@ new = (old & ~mask) | (value & mask)
 
 This allows independent Nix options to control separate bits without clobbering unmanaged bits in the same REAPER setting. Direct key/value assignments take precedence over a bitfield result for the same key.
 
-The ownership state records the aggregate mask managed for every bitfield key. When a previously managed option becomes null or is removed, the writer computes and clears only the released mask:
+The ownership state records the aggregate mask managed for every bitfield key. When a previously managed option becomes null or is removed, the writer restores only the released bits to their defaults:
 
 ```text
 releasedMask = previousMask & ~currentMask
-new = (old & ~(releasedMask | currentMask)) | (value & currentMask)
+new = (old & ~(releasedMask | currentMask)) | (default & releasedMask) | (value & currentMask)
 ```
 
-REAPER's default value for an individual bit is zero, so clearing the released mask restores the default for those options while preserving every bit Nix never owned. A bitfield option that has always been null has no previous mask and therefore does not alter the existing key. Ownership-state version 1 did not distinguish direct keys from resolved bitfield values; it is migrated conservatively to the mask-aware version 2 format after one activation.
+The default is zero unless a module declares a factory value in `programs.reaper.ini.bitfieldDefaults.<section>.<key>`. For example, an omitted `itemicons` starts at 16765. The writer uses that value for missing keys and saves it with the managed mask for cleanup. Existing unmanaged bits are preserved. A bitfield option that has always been null has no previous mask and therefore does not alter the existing key. Ownership-state version 1 did not distinguish direct keys from resolved bitfield values; it is migrated conservatively to the mask-aware version 2 format after one activation.
 
 ### Removing sections
 
@@ -113,6 +113,8 @@ programs.reaper.lineFiles.files.<file> = [ line1 line2 ... ];
 ```
 
 Activation removes records owned by the prior generation, preserves all other lines, then appends the current generated lines. Exact duplicate lines are deduplicated while preserving their first occurrence.
+
+`preferences.appearance.envelopeColors` manages ordered `COLOR` records in `reaper-env-colors.ini`. Each record contains an enabled flag, an envelope filter and six hexadecimal RGB digits. The importer restores the list in file order. Cleanup ignores CRLF changes made by REAPER.
 
 `reaper-kb.ini` receives additional identity-aware cleanup:
 
@@ -183,7 +185,7 @@ options.programs.reaper.preferences.audio.example.enable =
   };
 ```
 
-The static schema still contains the contribution when this option is null. An option that has always been null leaves the existing INI value untouched. Transitioning a previously managed whole-key option to null invokes safe stale-key cleanup; transitioning a previously managed bitfield option to null clears its formerly owned mask to zero.
+The static schema still contains the contribution when this option is null. An option that has always been null leaves the existing INI value untouched. Transitioning a previously managed whole-key option to null invokes safe stale-key cleanup; transitioning a previously managed bitfield option to null restores the default bits under its formerly owned mask.
 
 ### Whole-key values
 

@@ -123,6 +123,17 @@ class BitfieldOwnershipTests(WriterTestCase):
         self.run_writer(self.payload_for(mask=1, value=1))
         self.assertEqual(self.value(), 1)
 
+    def test_nonzero_defaults_seed_missing_keys_and_restore_only_released_bits(self):
+        payload = self.payload_for(mask=3, value=2)
+        payload["bitfields"]["reaper"]["flags"]["default"] = 5
+        self.run_writer(payload)
+        self.assertEqual(self.value(), 6)
+        self.target.write_text("[reaper]\nflags=10\n")
+        self.run_writer(payload)
+        self.assertEqual(self.value(), 10)
+        self.run_writer(self.payload_for())
+        self.assertEqual(self.value(), 9)
+
     def test_invalid_bitfields_leave_target_and_state_unchanged(self):
         for raw_value in ("", " ", "invalid", "0xGG", "8.0", "--8"):
             for release in (False, True):

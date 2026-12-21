@@ -37,13 +37,15 @@
         optionPath = "preferences.appearance.zoomScrollOffset.limitHorizontalZoomScrollToProjectStart";
         gui = "Limit horizontal zoom/scroll to project start";
         option = scroll.limitHorizontalZoomScrollToProjectStart;
-        bit = 2;
+        bit = 4;
+        inverted = true;
       }
       {
         optionPath = "preferences.appearance.zoomScrollOffset.disableMousewheelVerticalZoomForTracksThatArePinnedInArrangeView";
         gui = "Disable mousewheel vertical zoom for pinned arrange-view tracks";
         option = scroll.disableMousewheelVerticalZoomForTracksThatArePinnedInArrangeView;
-        bit = 4;
+        bit = 2;
+        inverted = true;
       }
     ];
 

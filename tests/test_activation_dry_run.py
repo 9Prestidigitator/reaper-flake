@@ -64,6 +64,17 @@ run() {
         self.assertFalse(self.root.exists())
         self.assertEqual(result.stdout.count("would run:"), 3)
 
+    def test_unset_envelope_colors_preserve_manual_rules(self):
+        state = self.root / ".nix-managed/reaper-env-colors.ini"
+        state.parent.mkdir(parents=True)
+        state.write_text('COLOR 1 "Volume OR Pan" 20a0ff\n')
+        target = self.root / "reaper-env-colors.ini"
+        manual = b"COLOR 0 Wet ffaa00\r\n"
+        target.write_bytes(manual + b'COLOR 1 "Volume OR Pan" 20a0ff\r\n')
+        self.activate(dry_run=False)
+        self.assertEqual(target.read_bytes(), manual)
+        self.assertFalse(state.exists())
+
     def test_unset_bindings_remove_rewritten_copies_only(self):
         state = self.root / ".nix-managed/reaper-kb.ini"
         state.parent.mkdir(parents=True)

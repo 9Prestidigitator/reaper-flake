@@ -25,6 +25,7 @@ class StaticSchemaTests(unittest.TestCase):
                 "reaper.ini",
                 "reapack.ini",
                 "reaper-kb.ini",
+                "reaper-env-colors.ini",
                 "reaper-menu.ini",
                 "reaper-mouse.ini",
             },
@@ -509,6 +510,43 @@ class StaticSchemaTests(unittest.TestCase):
 
         self.assertEqual(expected - managed, set())
         self.assertNotIn("preferences.controlOscWeb.controlSurfaces", managed)
+
+    def test_appearance_submenus_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "reaper.ini").write_text(
+                "[REAPER]\nitemicons=45793751\nrelativeedges=169985\n"
+                "peaksedges=4037\nsampleedges=33\ntinttcp=1585\n"
+                "vscrollflag=4\nvuupdfreq=60\nnometers=1028\nmidivu=2\n"
+            )
+            (root / "reaper-env-colors.ini").write_text(
+                'COLOR 1 "Volume OR Pan" 20a0ff\r\nCOLOR 0 Wet ffaa00\r\n'
+            )
+            output = subprocess.check_output(
+                [
+                    sys.executable, os.environ["REAPER2NIX_SCRIPT"], directory,
+                    "--schema", SCHEMA_PATH, "--options", "programs.reaper.preferences.appearance",
+                ],
+                text=True,
+            )
+        for setting in [
+            'volumeControls = "both";',
+            'itemProperties = "resampledOrPhaseInverted";',
+            'showFadeInOutHandle = "belowWidth";',
+            "fadeStartEndLine = false;",
+            'sampleView = "dotsAndSinc";',
+            'displayMidiCcLanesInArrangeView = "combined";',
+            "limitHorizontalZoomScrollToProjectStart = false;",
+            "disableMousewheelVerticalZoomForTracksThatArePinnedInArrangeView = true;",
+            "meterUpdateFrequency = 60;",
+            "displayPreFaderLevels = true;",
+            "showMidiOutputActivityOnTrackMeter = false;",
+            'color = "#20a0ff";',
+            'color = "#ffaa00";',
+            "enable = false;",
+        ]:
+            self.assertIn(setting, output)
+        self.assertLess(output.index('match = "Volume OR Pan";'), output.index('match = "Wet";'))
 
     def test_ruler_grid_import(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -352,17 +352,18 @@ def resolve_bitfield_updates(
         if touched_mask == 0:
             continue
         if mask == 0 and (section, key) not in existing:
-            # The key already uses REAPER's all-zero default implicitly.
+            # The missing key already uses REAPER's implicit default.
             continue
 
-        raw_value = existing.get((section, key), "0")
+        default = current_entry.get("default", previous_entry.get("default", 0))
+        raw_value = existing.get((section, key), str(default))
         try:
             old_value = intish(raw_value)
         except ValueError as error:
             raise ValueError(
                 f"Invalid bitfield value for [{section}].{key}: {raw_value!r}"
             ) from error
-        new_value = (old_value & ~touched_mask) | (value & mask)
+        new_value = (old_value & ~touched_mask) | (default & released_mask) | (value & mask)
         updates.setdefault(section, {})[key] = str(new_value)
 
     return updates
@@ -405,6 +406,7 @@ def normalize_bitfields(
             bitfields.setdefault(str(section), {})[str(key)] = {
                 "mask": mask,
                 "value": int(entry.get("value", 0)) & mask,
+                **({"default": int(entry["default"])} if "default" in entry else {}),
             }
 
     return bitfields

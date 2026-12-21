@@ -182,6 +182,74 @@ _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance](file:///home/max/Projects/reaper-flake/modules/preferences/appearance)
 
+## programs\.reaper\.preferences\.appearance\.envelopeColors
+
+Ordered envelope color overrides\. Each rule matches an envelope name
+using REAPER’s filter syntax\. Existing unmanaged rules are retained\.
+
+_Type:_
+list of (submodule)
+
+_Default:_
+
+```nix
+[ ]
+```
+
+_Example:_
+
+```nix
+[
+  {
+    color = "#20a0ff";
+    match = "Volume OR Pan";
+  }
+]
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors.nix)
+
+## programs\.reaper\.preferences\.appearance\.envelopeColors\.\*\.enable
+
+Enable this envelope color override\.
+
+_Type:_
+boolean
+
+_Default:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors.nix)
+
+## programs\.reaper\.preferences\.appearance\.envelopeColors\.\*\.color
+
+Envelope color in \#RRGGBB format\.
+
+_Type:_
+string matching the pattern \#\[0-9a-fA-F]{6}
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors.nix)
+
+## programs\.reaper\.preferences\.appearance\.envelopeColors\.\*\.match
+
+Envelope name filter\. Leave at least one quote delimiter available\.
+
+_Type:_
+(optionally newline-terminated) single-line string
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/envelope-colors.nix)
+
 ## programs\.reaper\.preferences\.appearance\.envelopePointSizeScaling
 
 Adjust size of all envelope points - 1\.0 is the default, 1\.5 might be easier to see\.
@@ -204,6 +272,328 @@ _Example:_
 _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance](file:///home/max/Projects/reaper-flake/modules/preferences/appearance)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.allowMouseToTarget\.fadeInOutCurve
+
+Allow the mouse to target the fade-in or fade-out curve\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.allowMouseToTarget\.fadeStartEndLine
+
+Allow the mouse to target the fade start or end line\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.allowMouseToTarget\.sCurveForAllFadeShapes
+
+Target the S-curve via the bottom half of any fade shape\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.applyColorsToCrossfadedAreaOnly
+
+Apply crossfade editor theme colors only to the crossfaded area in the arrange view\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.fadeInOutHandleMaximumWidth
+
+Fade width threshold in pixels for the belowWidth setting\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+16
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.hideFadeCurveHandles\.minimumHeight
+
+Minimum fade height in pixels for showing curve handles\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+40
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.hideFadeCurveHandles\.minimumWidth
+
+Minimum fade width in pixels for showing curve handles\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+48
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.preventEditingFadeInOut\.minimumHeight
+
+Minimum item height in pixels for editing fades\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+12
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.preventEditingFadeInOut\.minimumWidth
+
+Minimum item width in pixels for editing fades\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+32
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.showCrossfadeHandle
+
+When to show the crossfade handle\.
+
+_Type:_
+null or ((one of “always”, “whenNotVerticallyAligned”) or (one of 131072, 0) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"always"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.showFadeCurveHandle
+
+Show the fade curve handle\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.showFadeInOutHandle
+
+When to show the fade-in or fade-out handle\.
+
+_Type:_
+null or ((one of “always”, “belowWidth”, “never”) or (one of 65536, 32768, 0) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"belowWidth"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.showSCurveHandleForAllFadeShapes
+
+Show the S-curve handle for all fade shapes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
+
+## programs\.reaper\.preferences\.appearance\.fadesCrossfades\.useCrossfadeEditorThemeColors
+
+Use crossfade editor theme colors when editing crossfades with the mouse\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/fades-crossfades.nix)
 
 ## programs\.reaper\.preferences\.appearance\.fasterTextRendering
 
@@ -388,6 +778,397 @@ true
 _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance](file:///home/max/Projects/reaper-flake/modules/preferences/appearance)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.automationEnvelopes
+
+Show the envelope button for active take envelopes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.grouped
+
+Show the grouping button for grouped items\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.itemProperties
+
+When to display the item properties button\.
+
+_Type:_
+null or ((one of “always”, “never”, “phaseInverted”, “resampled”, “resampledOrPhaseInverted”) or (one of 2048, 4096, 2101248, 0, 2097152) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"resampledOrPhaseInverted"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.itemTimebase
+
+Show the timebase button always, only for track or item overrides, or never\.
+
+_Type:_
+null or ((one of “always”, “never”, “whenOverridden”) or (one of 4194304, 0, 8388608) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"whenOverridden"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.locked
+
+Show the lock button on locked items\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.muted
+
+Show the mute button on muted items\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.noActiveEnvelopes
+
+Show the envelope button when no envelopes are active\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.noFx
+
+Show the FX button for takes without effects\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.noNotes
+
+Show the notes button on items without notes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.notLocked
+
+Show the lock button on unlocked items\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.notMuted
+
+Show the mute button on unmuted items\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.notes
+
+Show the notes button on items with notes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.perTakeFx
+
+Show the FX button for takes with effects\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.displayButtons\.pooledMidiAra
+
+Show the pooled MIDI or ARA button\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.hideButtonsWhenTakeHeightIsLessThan
+
+Hide buttons below this take height in pixels\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+32
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.itemVolumeHandle
+
+Position of 0 dB when the item volume handle is visible\.
+
+_Type:_
+null or ((one of “center”, “top”) or (one of 1, 0) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"center"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
+
+## programs\.reaper\.preferences\.appearance\.mediaItemButtons\.volumeControls
+
+Show the volume knob, item volume handle, both controls, or neither\.
+
+_Type:_
+null or ((one of “both”, “handle”, “knob”, “neither”) or (one of 1064960, 0, 16384, 1048576) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"both"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-item-buttons.nix)
 
 ## programs\.reaper\.preferences\.appearance\.mediaItems\.automaticallyColorAnyMediaItemsThatSharePooledMidiEvents
 
@@ -733,6 +1514,696 @@ true
 _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance/media-items\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/media-items.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.antialiasedPeakAndWaveformDrawing
+
+Antialias peaks and waveforms when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.displayMidi\.programNames
+
+Display MIDI program names\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.displayMidi\.textEvents
+
+Display MIDI text events\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.displayMidiCcLanesInArrangeView
+
+Show no CC data, the first lane visible in the MIDI editor, one combined lane or multiple lanes when space permits\.
+
+_Type:_
+null or ((one of “combined”, “firstVisible”, “multipleWhenSpacePermits”, “none”) or (one of 64, 32, 0, 96) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"combined"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.displayPeaks
+
+Display media item peaks\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.displayWhileRecording
+
+Display peaks while recording\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.drawEdges\.midiEvents
+
+Draw edges on MIDI events when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.drawEdges\.peaks
+
+Draw edges on peaks when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.drawEdges\.waveforms
+
+Draw edges on waveforms when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.drawFaintPeaksInAutomationEnvelopeLanes
+
+Draw faint peaks in automation envelope lanes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.drawFaintPeaksInFolderTracks
+
+Draw faint peaks in folder tracks\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.drawWaveformZeroLinesAbovePeaks
+
+Draw waveform zero lines above peaks and waveforms\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.fillWaveformsToZeroLine
+
+Fill waveforms to the zero line\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.highResolutionSpectrogram\.enable
+
+Display a high-resolution spectrogram when zoomed in using spectrogram view\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.highResolutionSpectrogram\.maximumArrangeViewWidth
+
+Maximum arrange view width in seconds for high-resolution spectrograms\.
+
+_Type:_
+null or integer between 1 and 600 (both inclusive)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+30
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.highResolutionSpectrogram\.minimumItemHeight
+
+Minimum item height as a percentage of the arrange view\.
+
+_Type:_
+null or integer between 1 and 100 (both inclusive)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+35
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.highlightSampleEditsEvenWhenZoomedOut
+
+Highlight sample edits even when zoomed out\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.minimumHeight
+
+Minimum height in pixels for displaying peaks\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+12
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.onlyDisplayPeaksForSelectedTracks
+
+Only display peaks for selected tracks\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.onlyDisplayPeaksForSoloedOrUnmutedTracksAndItems
+
+Only display peaks on tracks and items that are soloed or unmuted\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.sampleView
+
+How to draw individual samples\.
+
+_Type:_
+null or ((one of “dotsAndLines”, “dotsAndSinc”, “filledSamples”, “outlinedSamples”, “sincSmoothed”, “smooth”, “steppedSamples”) or (one of 0, 33, 2, 4, 32, 16, 8) convertible to it)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"dotsAndSinc"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.scalePeaksByPreFxVolumePanAndPerTakeEnvelopes
+
+Scale peaks by pre-FX volume, pan and per-take envelopes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintMediaItemBackground\.itemColor
+
+Tint item backgrounds with the item color when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintMediaItemBackground\.takeColor
+
+Tint item backgrounds with the take color when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintMediaItemBackground\.trackColor
+
+Tint item backgrounds with the track color when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintMediaItemWaveformPeaks\.itemColor
+
+Tint waveform peaks with the item color when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintMediaItemWaveformPeaks\.takeColor
+
+Tint waveform peaks with the take color when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintMediaItemWaveformPeaks\.trackColor
+
+Tint waveform peaks with the track color when the theme permits\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintStrength\.selected
+
+Selected item background tint strength when the theme permits\.
+
+_Type:_
+null or integer between 0 and 4 (both inclusive)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+3
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
+
+## programs\.reaper\.preferences\.appearance\.peaksWaveforms\.tintStrength\.unselected
+
+Unselected item background tint strength when the theme permits\.
+
+_Type:_
+null or integer between 0 and 4 (both inclusive)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+1
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/peaks-waveforms.nix)
 
 ## programs\.reaper\.preferences\.appearance\.playCursorWidth
 
@@ -1746,6 +3217,282 @@ reaperAppearance.trackControlPanels.volumeFaderShape.default
 _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-control-panels\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-control-panels.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.displayPreFaderLevels
+
+Display pre-fader levels on track meters\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.makeObviousThatTrackInputIsClickable
+
+Emphasize that the track input is clickable\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.meterDecay
+
+Meter decay in dB per second\.
+
+_Type:_
+null or (positive integer, meaning >0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+90
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.meterMaximumValue
+
+Maximum meter level in dB\.
+
+_Type:_
+null or signed integer
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+12
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.meterMinimumValue
+
+Minimum meter level in dB\. Use a negative integer\.
+
+_Type:_
+null or signed integer
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+-54
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.meterUpdateFrequency
+
+Meter update frequency in Hz\.
+
+_Type:_
+null or (positive integer, meaning >0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+60
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.resetMeterPeakIndicatorsOnPlaySeek
+
+Reset meter peak indicators on play or seek\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.scaleGainReductionFromPluginsBy
+
+Meter dB per dB of plug-in gain reduction\.
+
+_Type:_
+null or (positive integer, meaning >0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+3
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.showMidiOutputActivityOnTrackMeter
+
+Show MIDI output activity on the track meter\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.showMidiVelocityOnTrackMeter
+
+Show MIDI velocity on the track meter\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.showTrackInputWhenRecArmed
+
+Show the track input when the track is armed for recording\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
+
+## programs\.reaper\.preferences\.appearance\.trackMeters\.stickyClipIndicators
+
+Keep clip indicators lit until reset\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/track-meters.nix)
 
 ## programs\.reaper\.preferences\.appearance\.verticalSpaceAtBottomOfTrackNumber
 

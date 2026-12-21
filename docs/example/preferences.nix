@@ -342,6 +342,103 @@
         volumeFaderShape = reaperAppearance.trackControlPanels.volumeFaderShape.maxPrecisionAt0Db;
       };
 
+      mediaItemButtons = {
+        displayButtons.locked = true;
+        displayButtons.notLocked = true;
+        displayButtons.muted = true;
+        displayButtons.notMuted = false;
+        displayButtons.perTakeFx = true;
+        displayButtons.noFx = false;
+        displayButtons.automationEnvelopes = true;
+        displayButtons.noActiveEnvelopes = true;
+        displayButtons.notes = true;
+        displayButtons.noNotes = true;
+        displayButtons.itemProperties = "resampledOrPhaseInverted";
+        displayButtons.grouped = true;
+        displayButtons.pooledMidiAra = true;
+        displayButtons.itemTimebase = "whenOverridden";
+        volumeControls = "both";
+        hideButtonsWhenTakeHeightIsLessThan = 32;
+        itemVolumeHandle = "center";
+      };
+
+      fadesCrossfades = {
+        preventEditingFadeInOut.minimumWidth = 32;
+        preventEditingFadeInOut.minimumHeight = 12;
+        allowMouseToTarget.fadeInOutCurve = true;
+        allowMouseToTarget.fadeStartEndLine = false;
+        allowMouseToTarget.sCurveForAllFadeShapes = true;
+        showFadeInOutHandle = "belowWidth";
+        fadeInOutHandleMaximumWidth = 16;
+        showCrossfadeHandle = "always";
+        showFadeCurveHandle = true;
+        showSCurveHandleForAllFadeShapes = true;
+        hideFadeCurveHandles.minimumWidth = 48;
+        hideFadeCurveHandles.minimumHeight = 40;
+        useCrossfadeEditorThemeColors = true;
+        applyColorsToCrossfadedAreaOnly = true;
+      };
+
+      trackMeters = {
+        meterUpdateFrequency = 60;
+        meterDecay = 90;
+        meterMinimumValue = -54;
+        meterMaximumValue = 12;
+        scaleGainReductionFromPluginsBy = 3;
+        showTrackInputWhenRecArmed = true;
+        makeObviousThatTrackInputIsClickable = false;
+        showMidiVelocityOnTrackMeter = true;
+        showMidiOutputActivityOnTrackMeter = false;
+        stickyClipIndicators = false;
+        resetMeterPeakIndicatorsOnPlaySeek = true;
+        displayPreFaderLevels = true;
+      };
+
+      peaksWaveforms = {
+        displayPeaks = true;
+        displayWhileRecording = false;
+        minimumHeight = 12;
+        onlyDisplayPeaksForSelectedTracks = true;
+        onlyDisplayPeaksForSoloedOrUnmutedTracksAndItems = true;
+        sampleView = "dotsAndSinc";
+        highlightSampleEditsEvenWhenZoomedOut = true;
+        drawWaveformZeroLinesAbovePeaks = true;
+        fillWaveformsToZeroLine = true;
+        scalePeaksByPreFxVolumePanAndPerTakeEnvelopes = false;
+        drawFaintPeaksInFolderTracks = false;
+        drawFaintPeaksInAutomationEnvelopeLanes = false;
+        displayMidiCcLanesInArrangeView = "combined";
+        displayMidi.programNames = false;
+        displayMidi.textEvents = true;
+        highResolutionSpectrogram.enable = true;
+        highResolutionSpectrogram.maximumArrangeViewWidth = 30;
+        highResolutionSpectrogram.minimumItemHeight = 35;
+        antialiasedPeakAndWaveformDrawing = false;
+        drawEdges.peaks = true;
+        drawEdges.waveforms = false;
+        drawEdges.midiEvents = true;
+        tintMediaItemWaveformPeaks.trackColor = true;
+        tintMediaItemWaveformPeaks.itemColor = false;
+        tintMediaItemWaveformPeaks.takeColor = true;
+        tintMediaItemBackground.trackColor = false;
+        tintMediaItemBackground.itemColor = true;
+        tintMediaItemBackground.takeColor = false;
+        tintStrength.selected = 3;
+        tintStrength.unselected = 1;
+      };
+
+      envelopeColors = [
+        {
+          match = "Volume OR Pan";
+          color = "#20a0ff";
+        }
+        {
+          match = "Wet";
+          color = "#ffaa00";
+          enable = false;
+        }
+      ];
+
       rulerGrid = {
         rulerLabelSpacing = 75;
         gridLines = reaperAppearance.rulerGrid.linePosition.underItems;
