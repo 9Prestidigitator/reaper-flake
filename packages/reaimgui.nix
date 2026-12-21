@@ -17,10 +17,17 @@
   fontconfig,
   gtk3,
   libepoxy,
+  libxkbcommon,
+  waylandSource ? null,
 }: let
-  version = "0.10.0.5";
+  wayland = waylandSource != null;
+  release = "0.10.0.5";
+  version =
+    if wayland
+    then "${release}-wayland-${waylandSource.shortRev}"
+    else release;
   base = "https://codeberg.org/cfillion/reaimgui";
-  # Gitlinks from the release tag. Fetch separately for an offline Meson build.
+  # The release and PR #39 use the same gitlinks. Fetch separately for an offline Meson build.
   submodules = {
     WDL = fetchFromGitHub {
       owner = "justinfrankel";
@@ -52,21 +59,28 @@ in
   stdenv.mkDerivation {
     pname = "reaper-reaimgui";
     inherit version;
-    src = fetchzip {
-      url = "${base}/archive/v${version}.tar.gz";
-      hash = "sha256-9OyX5If/Kph+EJVrVPVhkCib8WF3/2wJyMjDfGyn6kc=";
-    };
+    src =
+      if wayland
+      then waylandSource
+      else
+        fetchzip {
+          url = "${base}/archive/v${version}.tar.gz";
+          hash = "sha256-9OyX5If/Kph+EJVrVPVhkCib8WF3/2wJyMjDfGyn6kc=";
+        };
 
     # Compile the embedded shader when Metal initializes. The Nix SDK does
     # not ship Xcode's offline metal and metallib tools.
-    patches = lib.optional host.isDarwin ./reaimgui-metal.patch;
+    patches =
+      lib.optional host.isDarwin ./reaimgui-metal.patch
+      ++ lib.optional wayland ./reaimgui-wayland-shutdown.patch;
 
     nativeBuildInputs = [meson ninja pkg-config php];
     buildInputs =
       [boost freetype libjpeg libpng md4c zlib]
       # Upstream falls back to fmt when libc++ lacks std::format.
       ++ lib.optional host.isDarwin fmt
-      ++ lib.optionals host.isLinux [fontconfig gtk3 libepoxy];
+      ++ lib.optionals host.isLinux [fontconfig gtk3 libepoxy]
+      ++ lib.optional wayland libxkbcommon;
 
     postPatch = ''
       ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: src: ''
@@ -74,7 +88,7 @@ in
           cp -R ${src}/. subprojects/${name}/${name}/
         '')
         submodules)}
-      # Release archives have no git metadata. Use the tag for the API version.
+      # Supply the version to Meson without a Git checkout.
       substituteInPlace tools/meson.build \
         --replace-fail "find_program('git'), 'describe', '--match=v*', '--dirty=+'" "'echo', 'v${version}'"
       substituteInPlace meson.build \
@@ -108,6 +122,6 @@ in
       description = "Dear ImGui bindings for REAPER ReaScripts";
       homepage = base;
       license = lib.licenses.lgpl3Plus;
-      platforms = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
+      platforms = ["x86_64-linux" "aarch64-linux"] ++ lib.optionals (!wayland) ["x86_64-darwin" "aarch64-darwin"];
     };
   }

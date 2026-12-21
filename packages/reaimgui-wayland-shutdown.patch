@@ -1,0 +1,16 @@
+--- a/src/wayland_window.cpp
++++ b/src/wayland_window.cpp
+@@ -57,6 +57,13 @@
+ void WaylandWindow::destroy()
+ {
+   endDockDrag();
++  // REAPER may destroy the native window before unloading the extension.
++  // Do not pass a stale handle to SWELL_SetViewGL or DestroyWindow.
++  if(!IsWindow(m_hwnd)) {
++    m_hwnd = nullptr;
++    m_renderer.reset();
++    return;
++  }
+   m_renderer.reset();
+   SwellWindow::destroy();
+ }

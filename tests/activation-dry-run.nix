@@ -2,6 +2,7 @@
   lib,
   pkgs,
   runCommand,
+  reaimguiWaylandSource,
 }: let
   fixture = runCommand "reaper-activation-fixture" {} ''
     mkdir -p "$out/opt/REAPER/InstallData" "$out/share/reaper/Data" "$out/UserPlugins"
@@ -11,7 +12,7 @@
   '';
   evaluated = lib.evalModules {
     specialArgs = {
-      inherit pkgs;
+      inherit pkgs reaimguiWaylandSource;
       lib = lib // {hm.dag.entryAfter = after: data: {inherit after data;};};
     };
     modules = [
@@ -72,6 +73,19 @@
       }
     ];
   };
+  withReaImGui = settings:
+    (evaluated.extendModules {
+      modules = [
+        {
+          programs.reaper = {
+            experimental.reaimgui-wayland.enable = true;
+            extensions.reaimgui = settings;
+          };
+        }
+      ];
+    }).config.programs.reaper.extensions.reaimgui;
+  stable = pkgs.callPackage ../packages/reaimgui.nix {};
+  experimental = pkgs.callPackage ../packages/reaimgui.nix {waylandSource = reaimguiWaylandSource;};
   withActions = actions:
     (evaluated.extendModules {
       modules = [{programs.reaper.actions = actions;}];
@@ -131,6 +145,15 @@
     (map (name: evaluated.config.home.activation.${name}.data)
       ["reaper" "reaperThemePackages" "reaperReapack"]));
 in
+  assert evaluated.config.programs.reaper.extensions.reaimgui.package == stable;
+  assert !(withReaImGui {}).enable;
+  assert (withReaImGui {enable = true;}).package
+  == (
+    if pkgs.stdenv.hostPlatform.isLinux
+    then experimental
+    else stable
+  );
+  assert (withReaImGui {package = stable;}).package == stable;
   assert lib.all (a: a.assertion) bindings.assertions;
   assert lib.all (prefix: lib.any (lib.hasPrefix prefix) lines) [
     "KEY 1 74 40285 0"

@@ -239,6 +239,7 @@ in {
       '';
     };
 
+    experimental.reaimgui-wayland.enable = mkEnableOption "the experimental Wayland build of the bundled ReaImGui extension on Linux";
     experimental.swell-wayland.enable = mkEnableOption "experimental native-Wayland SWELL support on Linux";
   };
 

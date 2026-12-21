@@ -8,6 +8,11 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
+    reaimgui-wayland = {
+      url = "git+https://codeberg.org/cfillion/reaimgui.git?ref=refs/pull/39/head&shallow=1";
+      flake = false;
+    };
+
     wdl = {
       url = "github:justinfrankel/WDL/pull/40/merge";
       flake = false;
@@ -104,6 +109,9 @@
           // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
             realinux-dark-swell-theme = pkgs.callPackage ./packages/themes/realinux-swell.nix {variant = "dark";};
             realinux-light-swell-theme = pkgs.callPackage ./packages/themes/realinux-swell.nix {variant = "light";};
+            reaimgui-wayland = pkgs.callPackage ./packages/reaimgui.nix {
+              waylandSource = inputs.reaimgui-wayland;
+            };
             swell-wayland = swellWayland;
           };
 
@@ -127,7 +135,9 @@
 
           sws-colors = pkgs.callPackage ./tests/sws-colors.nix {};
 
-          activation-dry-run = pkgs.callPackage ./tests/activation-dry-run.nix {};
+          activation-dry-run = pkgs.callPackage ./tests/activation-dry-run.nix {
+            reaimguiWaylandSource = inputs.reaimgui-wayland;
+          };
 
           activation-guard =
             pkgs.runCommand "reaper-activation-guard-tests" {
@@ -186,6 +196,7 @@
 
       flake.homeModules.reaper = {
         imports = [./modules];
+        _module.args.reaimguiWaylandSource = inputs.reaimgui-wayland;
         _module.args.wdlSource = inputs.wdl;
       };
     };

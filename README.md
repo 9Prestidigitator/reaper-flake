@@ -297,6 +297,7 @@ programs.reaper.swell.colortheme = {
 | `reapack` (patched) | 1.2.6    | ReaPack with the managed-package API                |
 | `sws`               | 2.14.0.7 | SWS/S&M Extension                                   |
 | `reaimgui`          | 0.10.0.5 | ReaImGui extension, bindings, demo and reference     |
+| `reaimgui-wayland` | Locked ReaImGui PR #39 head | Experimental ReaImGui with Wayland and GDK backends for Linux |
 | `js-reascriptapi`   | 1.310    | js_ReaScriptAPI extension                           |
 | `swell-wayland`     | Locked WDL PR #40 merge | Experimental native-Wayland SWELL library for Linux (upstream WDL + PR #40) |
 
@@ -316,6 +317,33 @@ via `pull/40/merge`. Update and build from this repository:
 ```sh
 nix flake update wdl
 nix build .#swell-wayland
+```
+
+### Native Wayland ReaImGui
+
+On Linux, use the experimental [ReaImGui PR #39](https://codeberg.org/cfillion/reaimgui/pulls/39)
+with Wayland SWELL:
+
+```nix
+programs.reaper = {
+  extensions.reaimgui.enable = true;
+  experimental.swell-wayland.enable = true;
+  experimental.reaimgui-wayland.enable = true;
+};
+```
+
+The ReaImGui switch selects the bundled build independently of SWELL. It leaves
+the extension disabled unless you enable it, and an explicit
+`extensions.reaimgui.package` takes precedence. The PR detects the Wayland
+backend at runtime and falls back to GDK on X11. The stable package remains
+the default and macOS ignores the switch.
+
+The `reaimgui-wayland` input pins the PR head. The package includes a shutdown
+fix for quitting REAPER with an ImGui window still open. To update and build it:
+
+```sh
+nix flake update reaimgui-wayland
+nix build .#reaimgui-wayland
 ```
 
 ### Theme packages

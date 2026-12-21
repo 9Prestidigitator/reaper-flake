@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  reaimguiWaylandSource,
   ...
 }: let
   cfg = config.programs.reaper;
@@ -10,7 +11,12 @@
   native = {
     reaimgui = {
       name = "ReaImGui";
-      package = pkgs.callPackage ../../packages/reaimgui.nix {};
+      package = pkgs.callPackage ../../packages/reaimgui.nix {
+        waylandSource =
+          if pkgs.stdenv.hostPlatform.isLinux && cfg.experimental.reaimgui-wayland.enable
+          then reaimguiWaylandSource
+          else null;
+      };
       reapackName = "reaper_imgui.ext";
     };
     jsReaScriptAPI = {
