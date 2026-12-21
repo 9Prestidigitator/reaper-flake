@@ -85,6 +85,34 @@
 
           config.programs.reaper.preferences = {
             appearance = {
+              rulerGrid = {
+                rulerLabelSpacing = 75;
+                gridLines =
+                  if useAliases
+                  then "underItems"
+                  else 2;
+                markerLines =
+                  if useAliases
+                  then "throughItems"
+                  else 1;
+                dottedGridLines = false;
+                showInArrangeView = {
+                  regionsAndMarkers =
+                    if useAliases
+                    then "markersOnly"
+                    else 1048608;
+                  timeSignatureChanges = false;
+                };
+                divideArrangeViewVerticallyWhenRulerDisplaysTimeFramesOrSamples = {
+                  enable = true;
+                  shadeEvery = 10;
+                };
+                divideArrangeViewVerticallyWhenRulerDisplaysBeats = {
+                  enable = false;
+                  shadeEvery = 4;
+                };
+                resetGridLabelsAndShadingAtTheStartOfEachRegion = true;
+              };
               tooltips = {
                 uiElements = true;
                 itemsEnvelopes = false;
@@ -371,6 +399,15 @@ in
   assert sections.splashanim == 0;
   assert sections.autoclosetrackwnds == 0;
   assert sections.cpuallowed == 21;
+  assert sections.rulerlabelspacing == 75;
+  assert sections.gridinbg == 2;
+  assert sections.gridinbg2 == 1;
+  assert sections.griddot == 0;
+  assert bitfields.vgrid
+  == {
+    mask = 268402687;
+    value = 679940;
+  };
   assert sections.vscrollstep == 0.25;
   assert sections.nocopyfrompaths == ["/samples/a" "/samples/b"];
   assert sections.newprojtmpl == "/templates/default.RPP";
@@ -522,8 +559,8 @@ in
   };
   assert bitfields.rulerlayout
   == {
-    mask = 2;
-    value = 2;
+    mask = 1048674;
+    value = 1048674;
   };
   assert bitfields.itemranks
   == {

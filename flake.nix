@@ -156,6 +156,7 @@
             pkgs.runCommand "reaper-schema-tests" {
               nativeBuildInputs = [pkgs.python3];
               REAPER_SCHEMA_PATH = reaperSchema;
+              REAPER2NIX_SCRIPT = ./scripts/reaper2nix.py;
               REAPER_HOST_SYSTEM = system;
             } ''
               python3 ${./tests/test_schema.py} -v

@@ -757,17 +757,132 @@ _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance](file:///home/max/Projects/reaper-flake/modules/preferences/appearance)
 
-## programs\.reaper\.preferences\.appearance\.rulerGrid\.divideArrangeViewVerticallyWhenRulerDisplaysBeats\.enable
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.allowResizingRulerSmallEnoughToHideAllMarkersOrRegions
 
-Whether to enable Use color theme odd/even track colors to divide the arrange view vertically…
+Allow resizing the ruler small enough to hide all markers or regions\.
 
 _Type:_
-boolean
+null or boolean
 
 _Default:_
 
 ```nix
-false
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.collapseRulerLanesWhenRulerIsTooSmallToDisplayThem
+
+Collapse ruler lanes when the ruler is too small to display them\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.displayMarkersWithSquareEdges
+
+Display markers with square edges\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.displayRegionNumberNameWhenRegionEdgeIsNotVisible
+
+Display the region number and name when the region edge is not visible\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.displayRegionsWithSquareEdges
+
+Display regions with square edges\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.divideArrangeViewVerticallyWhenRulerDisplaysBeats\.enable
+
+Use the theme’s odd and even track colors to divide the arrange view vertically when the ruler displays beats\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
 ```
 
 _Example:_
@@ -782,15 +897,21 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.appearance\.rulerGrid\.divideArrangeViewVerticallyWhenRulerDisplaysBeats\.shadeEvery
 
-In seconds, 0 (null) = zoom dependent\.
+Shading interval in measures\. Use 0 for zoom-dependent shading\.
 
 _Type:_
-null or signed integer or floating point number
+null or integer between 0 and 4095 (both inclusive)
 
 _Default:_
 
 ```nix
 null
+```
+
+_Example:_
+
+```nix
+4
 ```
 
 _Declared by:_
@@ -799,15 +920,15 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.appearance\.rulerGrid\.divideArrangeViewVerticallyWhenRulerDisplaysTimeFramesOrSamples\.enable
 
-Whether to enable Use color theme odd/even track colors to divide the arrange view vertically…
+Use the theme’s odd and even track colors to divide the arrange view vertically when the ruler displays time, frames, or samples\.
 
 _Type:_
-boolean
+null or boolean
 
 _Default:_
 
 ```nix
-false
+null
 ```
 
 _Example:_
@@ -822,15 +943,44 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.appearance\.rulerGrid\.divideArrangeViewVerticallyWhenRulerDisplaysTimeFramesOrSamples\.shadeEvery
 
-In seconds, 0 (null) = zoom dependent\.
+Shading interval in seconds\. Use 0 for zoom-dependent shading\.
 
 _Type:_
-null or signed integer or floating point number
+null or integer between 0 and 4095 (both inclusive)
 
 _Default:_
 
 ```nix
 null
+```
+
+_Example:_
+
+```nix
+4
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.dottedGridLines
+
+Draw dotted grid lines\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
 ```
 
 _Declared by:_
@@ -839,15 +989,67 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.appearance\.rulerGrid\.gridLines
 
-This option has no description\.
+Where to draw grid lines relative to media items\.
 
 _Type:_
-unspecified value
+null or ((one of 0, 1, 2) or (one of “overItems”, “throughItems”, “underItems”) convertible to it)
 
 _Default:_
 
 ```nix
 null
+```
+
+_Example:_
+
+```nix
+reaperAppearance.rulerGrid.linePosition.throughItems
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.hideMarkerNumberIfMarkerIsNamed
+
+Hide the marker number if the marker is named\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.hideRegionNumberIfRegionIsNamed
+
+Hide the region number if the region is named\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
 ```
 
 _Declared by:_
@@ -856,15 +1058,67 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.appearance\.rulerGrid\.markerLines
 
-This option has no description\.
+Where to draw marker lines relative to media items\.
 
 _Type:_
-unspecified value
+null or ((one of 0, 1, 2) or (one of “overItems”, “throughItems”, “underItems”) convertible to it)
 
 _Default:_
 
 ```nix
 null
+```
+
+_Example:_
+
+```nix
+reaperAppearance.rulerGrid.linePosition.overItems
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.resetGridLabelsAndShadingAtTheStartOfEachRegion
+
+Reset grid labels and shading at the start of each region\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.resizeRulerWhenLaneCountChanges
+
+Resize the ruler when the lane count changes\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
 ```
 
 _Declared by:_
@@ -873,10 +1127,10 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.appearance\.rulerGrid\.rulerLabelSpacing
 
-This option has no description\.
+Spacing between ruler labels, from 0 (closest) to 100 (widest)\. Reset selects 50\.
 
 _Type:_
-unspecified value
+null or integer between 0 and 100 (both inclusive)
 
 _Default:_
 
@@ -884,21 +1138,56 @@ _Default:_
 null
 ```
 
+_Example:_
+
+```nix
+50
+```
+
 _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
 
-## programs\.reaper\.preferences\.appearance\.rulerGrid\.showInArrangeView
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.showInArrangeView\.regionsAndMarkers
 
-This option has no description\.
+Show both regions and markers, regions only, markers only, or neither in the arrange view\.
 
 _Type:_
-unspecified value
+null or ((one of 0, 1048608, 32, 1048576) or (one of “both”, “markersOnly”, “neither”, “regionsOnly”) convertible to it)
 
 _Default:_
 
 ```nix
 null
+```
+
+_Example:_
+
+```nix
+reaperAppearance.rulerGrid.regionsAndMarkers.both
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/appearance/ruler-grid.nix)
+
+## programs\.reaper\.preferences\.appearance\.rulerGrid\.showInArrangeView\.timeSignatureChanges
+
+Show time signature changes in the arrange view\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
 ```
 
 _Declared by:_

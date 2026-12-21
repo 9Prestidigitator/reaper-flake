@@ -39,6 +39,22 @@
     };
   };
 
+  rulerGrid = {
+    linePosition = {
+      overItems = 0;
+      throughItems = 1;
+      underItems = 2;
+    };
+
+    # Bit 32 hides regions. Bit 1048576 gives markers the opposite visibility.
+    regionsAndMarkers = {
+      both = 0;
+      neither = 32;
+      regionsOnly = 1048576;
+      markersOnly = 1048608;
+    };
+  };
+
   zoomScrollOffset = {
     zoomCenter = {
       horizontal = {

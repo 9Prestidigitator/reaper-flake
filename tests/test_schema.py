@@ -510,6 +510,38 @@ class StaticSchemaTests(unittest.TestCase):
         self.assertEqual(expected - managed, set())
         self.assertNotIn("preferences.controlOscWeb.controlSurfaces", managed)
 
+    def test_ruler_grid_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "reaper.ini"
+            for layout, visibility in [
+                (0, "both"),
+                (32, "neither"),
+                (1048576, "regionsOnly"),
+                (1048608, "markersOnly"),
+            ]:
+                with self.subTest(visibility=visibility):
+                    target.write_text(
+                        f"[REAPER]\nrulerlayout={layout | 66}\nvgrid=684036\n"
+                        "rulerlabelspacing=75\ngriddot=0\ngridinbg=2\ngridinbg2=1\n"
+                    )
+                    output = subprocess.check_output(
+                        [
+                            sys.executable, os.environ["REAPER2NIX_SCRIPT"], str(target),
+                            "--schema", SCHEMA_PATH,
+                            "--options", "programs.reaper.preferences.appearance.rulerGrid",
+                        ],
+                        text=True,
+                    )
+                    self.assertIn(f'regionsAndMarkers = "{visibility}";', output)
+                    self.assertIn("timeSignatureChanges = false;", output)
+                    self.assertIn("shadeEvery = 10;", output)
+                    self.assertIn("shadeEvery = 4;", output)
+                    self.assertIn("resetGridLabelsAndShadingAtTheStartOfEachRegion = true;", output)
+                    self.assertIn("rulerLabelSpacing = 75;", output)
+                    self.assertIn("dottedGridLines = false;", output)
+                    self.assertIn("gridLines = 2;", output)
+                    self.assertIn("markerLines = 1;", output)
+
     def test_every_bitfield_has_reverse_decoding_metadata(self):
         incomplete = [
             option["path"]

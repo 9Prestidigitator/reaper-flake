@@ -342,6 +342,34 @@
         volumeFaderShape = reaperAppearance.trackControlPanels.volumeFaderShape.maxPrecisionAt0Db;
       };
 
+      rulerGrid = {
+        rulerLabelSpacing = 75;
+        gridLines = reaperAppearance.rulerGrid.linePosition.underItems;
+        dottedGridLines = false;
+        markerLines = reaperAppearance.rulerGrid.linePosition.throughItems;
+        showInArrangeView = {
+          regionsAndMarkers = reaperAppearance.rulerGrid.regionsAndMarkers.markersOnly;
+          timeSignatureChanges = false;
+        };
+        divideArrangeViewVerticallyWhenRulerDisplaysTimeFramesOrSamples = {
+          enable = true;
+          shadeEvery = 10;
+        };
+        divideArrangeViewVerticallyWhenRulerDisplaysBeats = {
+          enable = true;
+          shadeEvery = 4;
+        };
+        resetGridLabelsAndShadingAtTheStartOfEachRegion = true;
+        allowResizingRulerSmallEnoughToHideAllMarkersOrRegions = true;
+        resizeRulerWhenLaneCountChanges = false;
+        collapseRulerLanesWhenRulerIsTooSmallToDisplayThem = true;
+        hideRegionNumberIfRegionIsNamed = true;
+        hideMarkerNumberIfMarkerIsNamed = true;
+        displayRegionNumberNameWhenRegionEdgeIsNotVisible = false;
+        displayRegionsWithSquareEdges = false;
+        displayMarkersWithSquareEdges = true;
+      };
+
       zoomScrollOffset = {
         verticalZoomCenter = reaperAppearance.zoomScrollOffset.zoomCenter.vertical.lastSelectedTrack;
         maximumVerticalZoom = 1.0;

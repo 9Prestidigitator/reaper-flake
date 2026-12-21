@@ -270,6 +270,14 @@ def ini_files(
         except configparser.Error as error:
             print(f"# Could not parse {path.name}: {error}")
             continue
+        # REAPER preserves the main section's spelling, including [REAPER].
+        if path.name == "reaper.ini":
+            for section in parser.sections():
+                if section.lower() == "reaper" and section != "reaper":
+                    if not parser.has_section("reaper"):
+                        parser.add_section("reaper")
+                    parser["reaper"].update(parser[section])
+                    parser.remove_section(section)
         result[path.name] = parser
     return result
 
@@ -1126,7 +1134,8 @@ def main() -> int:
                 continue
 
             if option.get("valueType") == "integer":
-                emitted.append((option["path"], masked))
+                # Align the lowest bit of a packed integer field with bit zero.
+                emitted.append((option["path"], masked // (mask & -mask) if mask else 0))
                 continue
 
             if option.get("valueType") == "assignments":
