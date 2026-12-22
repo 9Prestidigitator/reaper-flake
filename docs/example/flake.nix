@@ -33,6 +33,8 @@
         ./layout.nix
         ./menus.nix
         ./preferences.nix
+        # Optional. Review the shared registry and pruning settings before enabling.
+        # ./yabridge.nix
         {
           programs.reaper = {
             enable = true;

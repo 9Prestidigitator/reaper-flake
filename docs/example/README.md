@@ -16,3 +16,11 @@ The enabled example is an opinionated, community-informed music-production setup
 - [`actions.nix`](actions.nix), [`menus.nix`](menus.nix), and
   [`layout.nix`](layout.nix) demonstrate declarative scripts, shortcuts,
   custom actions, toolbars, menus, windows, docks, and panels.
+
+## Optional Windows plugins
+
+[`yabridge.nix`](yabridge.nix) uses pinned master with an existing `~/.wine-audio` prefix and Wine installed separately. To use it, uncomment `./yabridge.nix` in the imports in [`flake.nix`](flake.nix). If you want Home Manager to install Wine, remove `wine.install = false;`.
+
+**Review `sync.prune` before enabling this example.** The separate REAPER resource directory does not isolate yabridgectl's registry or plugin wrappers. The example enables automatic removal of orphaned wrappers shared by all your DAWs. For a first run, set `prune = false;` and review `yabridgectl status` after activation.
+
+See the [option reference](../yabridge.md#option-reference) and [sync and cleanup guide](../yabridge.md#activation-and-cleanup).

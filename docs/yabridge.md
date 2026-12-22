@@ -24,6 +24,35 @@ To use yabridge independently, import only the standalone module.
 
 The REAPER module aliases every `programs.reaper.yabridge` option to `programs.yabridge`. Configure one namespace. The flake also exports `homeModules.default` (REAPER) and the same modules under `homeManagerModules`.
 
+For an existing Wine installation and a named prefix, see the [optional REAPER example](example/yabridge.nix). It enables pruning, so review [activation and cleanup](#activation-and-cleanup) before importing it.
+
+## Option reference
+
+Use these names under either `programs.reaper.yabridge` or `programs.yabridge`. Defaults come from the [Home Manager module](../modules/yabridge/default.nix).
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `enable` | `false` | Install the bridge and CLI for this user and manage plugin registrations. |
+| `variant` | `"git"` | Select [git, stable, experimental or ara](#choose-a-build). |
+| `package` | Variant's bridge | Override the bridge derivation. |
+| `ctlPackage` | Variant's CLI | Override the matching yabridgectl derivation. |
+| `pullRequests` | `[]` | Add [pinned upstream patches](#upstream-patches) by number. |
+| `extraPatches` | `[]` | Apply additional patch files after the selected PRs. |
+| `wine.install` | `true` | Add Wine to the user profile. [Disable this](#manage-wine-separately) if you install it elsewhere. |
+| `wine.package` | `wineWow64Packages.staging`, or `wineWow64Packages.yabridge` for stable | Choose the Wine build used across all prefixes. |
+| `wine.prefix` | `${config.home.homeDirectory}/.wine` | Set the absolute prefix path when no named prefixes are defined. |
+| `wine.initialize` | `false` | Initialize the default prefix if absent or empty. |
+| `pluginPaths` | [Five standard directories](#first-sync) | Set the list of directories to scan for each prefix. |
+| `prefixes` | `{}` | A nonempty set of named prefixes replaces the single default prefix. |
+| `prefixes.<name>.path` | Required | Set the absolute path for this prefix. |
+| `prefixes.<name>.initialize` | `false` | Initialize this prefix independently of `wine.initialize`. |
+| `prefixes.<name>.pluginPaths` | Inherits `pluginPaths` | Replace the inherited list for this prefix. Use `[]` to declare no directories. |
+| `sync.enable` | `true` | Sync all registered directories during Home Manager activation. |
+| `sync.force` | `false` | Recreate unchanged wrappers during automatic sync. |
+| `sync.prune` | `false` | Remove orphaned wrappers during automatic sync. |
+| `settings` | `{}` | Map plugin patterns to [TOML settings](#prefixes-and-settings) shared across plugin formats. |
+| `settingsOrder` | `[]` | List patterns to match first. Remaining rules sort alphabetically with `*` last. |
+
 ## First sync
 
 Close your DAWs before switching builds. Install your 64-bit Windows plugins in a Wine prefix. The default prefix is `~/.wine`. Activation checks these directories under `drive_c/Program Files`.
@@ -61,7 +90,24 @@ programs.yabridge = {
 };
 ```
 
-`pullRequests` adds [pinned diffs](../packages/yabridge/prs.nix) after the variant's patches, removing duplicates. Available numbers include 500, 526, 527 and 548 above, plus 509 (thread priority), 532 (mouse events), 533 (repainting), 534 (host recovery, adapted for master), 538 (modal loops) and 544 (JUCE menus). Patches can overlap. Start with a small set and rebuild after changes. `extraPatches` runs last. Both options require a master-based variant.
+## Upstream patches
+
+`pullRequests` adds [pinned diffs](../packages/yabridge/prs.nix) after the variant's patches, removing duplicates. For example, `variant = "experimental";` with `pullRequests = [ 544 ];` applies 527, 526, 548 and 544. Custom `extraPatches` run last. Both options require a master-based variant.
+
+The table describes each patch's intended behavior. Test changes individually, especially when two patches affect the same window or event handling code. A successful build alone cannot establish compatibility with a specific plugin.
+
+| PR | Included in | What changes |
+| --- | --- | --- |
+| [#527](https://github.com/robbert-vdh/yabridge/pull/527) | Experimental | When a VST2 plugin reports no gain reduction support, yabridge answers REAPER's per-block query locally. This avoids waiting on Wine's GUI thread during playback. Supported queries still reach the plugin. |
+| [#526](https://github.com/robbert-vdh/yabridge/pull/526) | Experimental | Triggers a repaint when an embedded editor first opens under KWin. Targets blank windows that stay empty until the first click. |
+| [#548](https://github.com/robbert-vdh/yabridge/pull/548) | Experimental | Changes how VST3 resize requests are scheduled during plugin restart and setup so the DAW and Wine host can avoid waiting on each other. |
+| [#500](https://github.com/robbert-vdh/yabridge/pull/500) | ARA | Enables experimental ARA2 support for VST3 plugins, including access to audio outside the current playback block. Check edits, save and reopen a copy of the project before relying on it. |
+| [#509](https://github.com/robbert-vdh/yabridge/pull/509) | Optional | Adds `YABRIDGE_FALLBACK_RT_PRIORITY` for the Wine audio thread before it learns the DAW's priority. The fallback stays at `SCHED_FIFO` priority 5 unless you set the variable. |
+| [#532](https://github.com/robbert-vdh/yabridge/pull/532) | Optional | Combines queued mouse moves and prioritizes timers so displays such as Serum 2's wavetable can keep redrawing during fast knob drags. |
+| [#533](https://github.com/robbert-vdh/yabridge/pull/533) | Optional | Requests several repaints after opening or resizing an editor. Targets partly black FabFilter windows after fractional scaling, distinct from the initial KWin repaint in #526. |
+| [#534](https://github.com/robbert-vdh/yabridge/pull/534) | Optional | Tries to keep the DAW running if a Wine plugin host dies. The affected instance can output silence and be removed. The flake adapts this patch to pinned master. |
+| [#538](https://github.com/robbert-vdh/yabridge/pull/538) | Optional | Lets a plugin process state, focus and sizing requests while a dialog or menu is open. Targets hangs when REAPER needs a response before the dialog can close. |
+| [#544](https://github.com/robbert-vdh/yabridge/pull/544) | Optional | Keeps the window manager from taking over JUCE popup windows. Targets dropdowns that close immediately in plugins such as EZdrummer 3. |
 
 For custom builds, override `package` and `ctlPackage` together with compatible derivations. Set `wine.package` to a Wine build with development tools to change the loader and build dependencies. Changing Wine may update prefixes on first use. Back them up before switching. Avoid adding another Wine package with conflicting binaries to the same profile.
 
@@ -78,6 +124,8 @@ programs.reaper.yabridge = {
 ```
 
 The default is `true`. Either way, the bridge, CLI and prefix initialization use `wine.package` directly, so Wine remains a Nix store dependency. Choose the same Wine derivation you use for installing plugins. The standalone option is `programs.yabridge.wine.install`.
+
+Setting `wine.install = false;` leaves prefix initialization, directory registration and sync unchanged. In the [named prefix example](example/yabridge.nix), activation scans existing directories and syncs the registry even if `~/.wine-audio` is absent. To create that prefix automatically, add `prefixes.general.initialize = true;`. To skip automatic wrapper updates and pruning, set `sync.enable = false;`.
 
 ## Prefixes and settings
 
@@ -121,9 +169,22 @@ Nonempty `settings` creates a `yabridge.toml` in each wrapper directory. Move an
 
 ## Activation and cleanup
 
-The module records directories it added in `$XDG_STATE_HOME/yabridge/managed.json`. Removing one from the declaration unregisters it on the next enabled activation. Manually registered directories remain registered. With `sync.enable = false`, activation still manages registrations and prefixes. Run the CLI to sync when ready. Automatic sync uses `--no-verify` to avoid starting Wine during ordinary activation.
+Activation first handles prefix initialization and directory registration. It records directories it added in `$XDG_STATE_HOME/yabridge/managed.json`. Removing a managed directory from your declaration unregisters it on the next enabled activation. Paths you registered manually stay registered.
 
-`sync.force` rewrites unchanged wrappers. **`sync.prune` applies to the entire yabridgectl registry**, including manual entries. It can delete orphaned wrappers. The module skips pruning if any registered directory is missing. Disabling the module leaves registrations, prefixes and generated wrappers on disk. To unregister managed paths first, set `prefixes = {};` and `pluginPaths = [];` while enabled, activate, review `yabridgectl status` and optionally run `yabridgectl sync --prune`.
+**Sync is a separate step.** It creates Linux wrappers for Windows plugins and updates outdated wrappers. It runs once per activation, with no background watcher. After installing a plugin in an already registered directory, run `yabridgectl sync` or activate again, then rescan in your DAW.
+
+| Configuration | Automatic action |
+| --- | --- |
+| `sync.enable = false;` | Skip wrapper changes. Prefix initialization and registration still run. The force and prune options have no effect. |
+| Default settings | Run `yabridgectl sync --no-verify`. Skip unchanged wrappers and report leftovers. |
+| `sync.force = true;` | Add `--force` to rewrite even unchanged wrappers. This can trigger unnecessary DAW rescans. |
+| `sync.prune = true;` | Add `--prune` to delete orphaned wrappers, for example after uninstalling a plugin or unregistering its directory. |
+
+You can combine force and prune. These settings apply only to activation. For a one-time repair, run `yabridgectl sync --force` without changing your configuration. Automatic sync skips post-installation compatibility checks to avoid starting Wine for verification. Run `yabridgectl sync` manually to request the usual checks.
+
+**Pruning affects the entire yabridgectl registry**, including manual registrations and wrappers used by other DAWs. The module skips automatic pruning if a registered directory is missing. An offline drive can still appear as an empty directory, so leave pruning off when plugin storage may be unavailable. Run `yabridgectl sync` without `--prune` to review reported leftovers first.
+
+Disabling the module leaves registrations, prefixes and generated wrappers on disk. To unregister managed directories first, set `prefixes = {};`, `pluginPaths = [];` and `sync.prune = false;` while enabled. Activate, review `yabridgectl status` and optionally run `yabridgectl sync --prune` before disabling the module.
 
 ## Verification
 

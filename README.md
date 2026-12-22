@@ -380,6 +380,7 @@ Activation fails if REAPER is running. `programs.reaper.activation.allowRunning 
 - [Layouts and docks](docs/layout.md)
 - [Generated preference options](docs/preferences.md)
 - [ReaPack](docs/reapack.md)
+- [Yabridge setup, options and upstream patches](docs/yabridge.md)
 
 ## Option coverage
 
