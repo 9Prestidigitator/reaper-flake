@@ -54,7 +54,7 @@ Use these names under either `programs.reaper.yabridge` or `programs.yabridge`. 
 | `runner.desktop.enable` | `false` | Install a graphical prefix picker and an Open With entry for local EXE and MSI files. |
 | `sync.enable` | `true` | Sync all registered directories during Home Manager activation. |
 | `sync.force` | `false` | Recreate unchanged wrappers during automatic sync. |
-| `sync.prune` | `false` | Remove orphaned wrappers during automatic sync. |
+| `sync.prune` | `false` | Remove verified orphaned centralized wrappers after automatic sync. |
 | `settings` | `{}` | Map plugin patterns to [TOML settings](#prefixes-and-settings) shared across plugin formats. |
 | `settingsOrder` | `[]` | List patterns to match first. Remaining rules sort alphabetically with `*` last. |
 
@@ -246,11 +246,15 @@ Activation first handles prefix initialization and directory registration. It re
 | `sync.enable = false;` | Skip wrapper changes. Prefix initialization and registration still run. The force and prune options have no effect. |
 | Default settings | Run `yabridgectl sync --no-verify`. Skip unchanged wrappers and report leftovers. |
 | `sync.force = true;` | Add `--force` to rewrite even unchanged wrappers. This can trigger unnecessary DAW rescans. |
-| `sync.prune = true;` | Add `--prune` to delete orphaned wrappers, for example after uninstalling a plugin or unregistering its directory. |
+| `sync.prune = true;` | Remove verified centralized wrappers after a successful sync, for example after uninstalling a plugin or unregistering its directory. |
 
 You can combine force and prune. These settings apply only to activation. For a one-time repair, run `yabridgectl sync --force` without changing your configuration. Automatic sync skips post-installation compatibility checks to avoid starting Wine for verification. Run `yabridgectl sync` manually to request the usual checks.
 
-**Pruning affects the entire yabridgectl registry**, including manual registrations and wrappers used by other DAWs. The module records newly declared paths that have never been seen on disk in `$XDG_STATE_HOME/yabridge/pending.json`. Those paths do not block pruning. If a registered directory disappears after being seen, or an existing wrapper points into a missing directory, activation syncs without pruning and reports the unavailable paths. Missing registrations from before this tracking began also block pruning. This guard applies only to module activation, not a manual `yabridgectl sync --prune`. An offline drive can still appear as an empty directory, so leave pruning off when plugin storage may be unavailable. Run `yabridgectl sync` without `--prune` to review reported leftovers first.
+**Pruning affects every DAW that uses the same wrappers**, including plugins from manually registered paths. Both activation and the Home Manager version of `yabridgectl sync --prune` (or `-p`) run a normal sync first. After success, the module checks only `~/.vst/yabridge`, `~/.vst3/yabridge` and `~/.clap/yabridge`. It removes a wrapper only when its binary matches the configured yabridge chainloader byte for byte and its Windows symlink points to a missing plugin in an available registered directory or to a directory the module unregistered.
+
+Cleanup preserves source files, inline wrappers, unrelated files and extra VST3 bundle contents. Wrappers from older versions or with missing links may need manual review. Upstream may still report leftovers that the module deliberately keeps. **Standalone yabridgectl packages retain upstream pruning behavior** and can delete unrelated files in plugin directories.
+
+The module tracks newly declared directories in `$XDG_STATE_HOME/yabridge/pending.json` and symlink targets and removed registrations in `sources.json`. Never-created directories allow cleanup elsewhere. A previously available registered directory or tracked symlink going missing blocks pruning. An offline drive can still appear as an empty directory, so leave pruning off when storage may be unavailable. Run `yabridgectl sync` without `--prune` to review reported leftovers first.
 
 Disabling the module leaves registrations, prefixes and generated wrappers on disk. To unregister only module-managed directories first, set `managePluginPathsExclusively = false;`, `prefixes = {};`, `pluginPaths = [];` and `sync.prune = false;` while enabled. Activate, review `yabridgectl status` and optionally run `yabridgectl sync --prune` before disabling the module.
 

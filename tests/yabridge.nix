@@ -89,6 +89,17 @@
     }
   ];
   wrappedCtl = builtins.head (builtins.filter (pkg: (pkg.name or "") == "yabridgectl") allPaths.home.packages);
+  linked = evaluate [
+    homeModules.yabridge
+    {
+      programs.yabridge = {
+        enable = true;
+        managePluginPathsExclusively = true;
+        pluginPaths = ["${home}/linked"];
+        sync.prune = true;
+      };
+    }
+  ];
   exclusiveEmpty = evaluate [
     homeModules.yabridge
     {
@@ -181,10 +192,23 @@ in
       test -f .vst/yabridge/Test.so
       test -f .clap/yabridge/Third.clap
       test -f .vst3/yabridge/Second.vst3/Contents/x86_64-linux/Second.so
+      echo keep > .vst3/yabridge/Second.vst3/user-data
+      echo keep > .vst/yabridge/Unrelated.so
+      echo keep > .clap/yabridge/Unrelated.clap
+      echo keep > manual/Other.so
+      echo keep > .vst/yabridge/yabridge.toml
       python3 -c 'import tomllib; assert list(tomllib.load(open("${settings}", "rb"))) == ["Z*", "A*", "*"]'
       ${changed.home.activation.yabridge.data}
       test "$("$ctl" list)" = "$HOME/manual"
       test ! -e .vst/yabridge/Test.so
+      test ! -L .vst/yabridge/Test.dll
+      test ! -e .vst3/yabridge/Second.vst3/Contents/x86_64-linux/Second.so
+      test ! -e .clap/yabridge/Third.clap
+      grep -Fx keep .vst3/yabridge/Second.vst3/user-data
+      grep -Fx keep .vst/yabridge/Unrelated.so
+      grep -Fx keep .clap/yabridge/Unrelated.clap
+      grep -Fx keep .vst/yabridge/yabridge.toml
+      grep -Fx keep manual/Other.so
       test -f "$vst/Test.dll"
       # A manually registered prefix provides the same VST3 as the new one.
       cp plugin.dll manual/Second.vst3
@@ -247,5 +271,32 @@ in
       mv "$later/Later.clap" removed.clap
       ${allPaths.home.activation.yabridge.data}
       test ! -e .clap/yabridge/Later.clap
+      # Never let upstream --prune inspect and remove source-side .so files.
+      mkdir original
+      cp plugin.dll original/Linked.dll
+      echo keep > original/Native.so
+      ln -s "$HOME/original" linked
+      ${linked.home.activation.yabridge.data}
+      test -f .vst/yabridge/Linked.so
+      grep -Fx keep original/Native.so
+      mv linked offline-link
+      ${linked.home.activation.yabridge.data}
+      ${linked.home.activation.yabridge.data}
+      test -f .vst/yabridge/Linked.so
+      test -L .vst/yabridge/Linked.dll
+      mv offline-link linked
+      ${linked.home.activation.yabridge.data}
+      mv original/Linked.dll uninstalled.dll
+      if ${wrappedCtl}/bin/yabridgectl sync --prune --bad-option; then exit 1; fi
+      test -f .vst/yabridge/Linked.so
+      ${wrappedCtl}/bin/yabridgectl sync -np
+      test ! -e .vst/yabridge/Linked.so
+      grep -Fx keep original/Native.so
+      # A matching filename and link are insufficient without a genuine chainloader.
+      ln -s "$HOME/original/Unrelated.dll" .vst/yabridge/Unrelated.dll
+      ${wrappedCtl}/bin/yabridgectl sync --no-verify --prune
+      grep -Fx keep .vst/yabridge/Unrelated.so
+      test -L .vst/yabridge/Unrelated.dll
+      grep -Fx keep original/Native.so
       touch "$out"
     ''

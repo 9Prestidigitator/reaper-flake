@@ -46,6 +46,7 @@
   spec = pkgs.writeText "yabridge.json" (builtins.toJSON {
     state = "${config.xdg.stateHome}/yabridge/managed.json";
     inherit prefixes;
+    bridgeLib = "${cfg.package}/lib";
     configHome = config.xdg.configHome;
     desktop = cfg.runner.desktop.enable;
     inherit (cfg) sync managePluginPathsExclusively;
@@ -69,6 +70,11 @@
     unset LXVST_PATH VST_PATH VST3_PATH CLAP_PATH
     export NIX_PROFILES="''${NIX_PROFILES:-} ${cfg.package}"
     export PATH="${lib.makeBinPath [cfg.package cfg.wine.package]}:$PATH"
+    if [[ "''${1-}" == sync ]]; then
+      shift
+      export XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}"
+      exec ${pkgs.python3}/bin/python3 ${./prune.py} ${spec} ${cfg.ctlPackage}/bin/yabridgectl "$@"
+    fi
     exec ${cfg.ctlPackage}/bin/yabridgectl "$@"
   '';
   activation = pkgs.writeShellScript "activate-yabridge" ''
@@ -108,7 +114,7 @@ in {
     sync = {
       enable = option types.bool true "Sync registered plugins during activation.";
       force = lib.mkEnableOption "rewriting unchanged wrappers";
-      prune = lib.mkEnableOption "removal of orphan wrappers during sync";
+      prune = lib.mkEnableOption "removal of verified orphaned centralized yabridge wrappers after successful sync";
     };
     settings = option (types.attrsOf toml.type) {} "Plugin glob patterns mapped to yabridge TOML options.";
     settingsOrder = option (types.listOf types.str) [] "Patterns to write first, in match order. Remaining patterns sort alphabetically with * last.";

@@ -27,10 +27,12 @@ def initialize(prefix):
         subprocess.run(["wineserver", "-w"], env=env, check=True, timeout=180)
 
 
+def declared_paths(prefix):
+    return [Path(prefix["path"]) / path for path in prefix["pluginPaths"]]
+
+
 def directories(prefix):
-    return {
-        str((Path(prefix["path"]) / path).resolve()) for path in prefix["pluginPaths"]
-    }
+    return {str(path.resolve()) for path in declared_paths(prefix)}
 
 
 def reconcile(spec, selected=None):
@@ -106,6 +108,34 @@ def update_registry(spec, state, selected):
             pending = {p for p in pending if not source.is_relative_to(p)}
             if not pending:
                 break
+
+    # Track the declared spelling as well as its target. Losing a symlink
+    # must not look like deliberately unregistering its former destination.
+    history = state.with_name("sources.json")
+    sources = json.loads(history.read_text()) if history.exists() else {}
+    if selected is None:
+        previous = sources.get("aliases", {})
+        aliases = {}
+        for prefix in prefixes.values():
+            for path in declared_paths(prefix):
+                key = str(path)
+                resolved = str(path.resolve())
+                if not path.is_dir() and key in previous:
+                    aliases[key] = previous[key]
+                elif resolved != key and path.is_dir():
+                    aliases[key] = resolved
+        retired = (set(sources.get("retired", [])) | registered) - target
+        if retired:
+            # Forget old registrations once no wrapper references them.
+            retired = {
+                root
+                for source in wrapper_sources()
+                for root in retired
+                if source.is_relative_to(root)
+            }
+        replace_text(
+            history, json.dumps({"aliases": aliases, "retired": sorted(retired)})
+        )
 
     if len(original) != len(target) or registered != target:
         doc["plugin_dirs"] = tomlkit.item(sorted(target)).multiline(True)
