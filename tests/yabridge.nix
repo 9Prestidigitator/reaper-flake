@@ -53,6 +53,32 @@
   ];
   plugins = integrated.programs.reaper.preferences.plugIns;
   settings = integrated.home.file.".clap/yabridge/yabridge.toml".source;
+  exclusive = sync:
+    evaluate [
+      homeModules.reaper
+      {
+        programs.reaper.yabridge = {
+          enable = true;
+          managePluginPathsExclusively = true;
+          prefixes.first.path = "${home}/wine";
+          prefixes.second = {
+            path = "${home}/other";
+            pluginPaths = ["Audio"];
+          };
+          sync.enable = sync;
+        };
+      }
+    ];
+  exclusiveEmpty = evaluate [
+    homeModules.yabridge
+    {
+      programs.yabridge = {
+        enable = true;
+        managePluginPathsExclusively = true;
+        pluginPaths = [];
+      };
+    }
+  ];
   changed = evaluate [
     homeModules.yabridge
     {
@@ -139,6 +165,27 @@ in
       ${changed.home.activation.yabridge.data}
       test "$("$ctl" list)" = "$HOME/manual"
       test ! -e .vst/yabridge/Test.so
+      test -f "$vst/Test.dll"
+      # A manually registered prefix provides the same VST3 as the new one.
+      cp plugin.dll manual/Second.vst3
+      "$ctl" add "$vst"
+      ${runner standalone}/bin/yabridge-run default sync
+      link=.vst3/yabridge/Second.vst3/Contents/x86_64-win/Second.vst3
+      test "$(readlink "$link")" = "$HOME/manual/Second.vst3"
+      ${(exclusive false).home.activation.yabridge.data}
+      test "$("$ctl" list | wc -l)" = 2
+      "$ctl" list | grep -Fx "$vst"
+      "$ctl" list | grep -Fx "$HOME/other/Audio"
+      test "$(readlink "$link")" = "$HOME/manual/Second.vst3"
+      ${(exclusive true).home.activation.yabridge.data}
+      test "$(readlink "$link")" = "$HOME/other/Audio/Second.vst3"
+      test -f manual/Second.vst3
+      # Returning to shared mode preserves the original manual VST2 entry.
+      ${changed.home.activation.yabridge.data}
+      test "$("$ctl" list)" = "$vst"
+      ${exclusiveEmpty.home.activation.yabridge.data}
+      test -z "$("$ctl" list)"
+      test -f .vst/yabridge/Test.so
       test -f "$vst/Test.dll"
       touch "$out"
     ''

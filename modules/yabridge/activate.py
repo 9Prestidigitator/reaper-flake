@@ -1,4 +1,4 @@
-"""Reconcile only directories registered by this module, using yabridgectl."""
+"""Reconcile yabridgectl registrations with the configured Wine prefixes."""
 
 import fcntl
 import json
@@ -64,11 +64,16 @@ def update_registry(spec, state, selected):
 
     if initial != managed:
         save()
-    obsolete = managed - desired if selected is None else set()
+    # Keep ownership history separate from the removal policy. Returning to
+    # shared mode must preserve pre-existing manual registrations.
+    obsolete = set()
+    if selected is None:
+        candidates = registered if spec["managePluginPathsExclusively"] else managed
+        obsolete = candidates - desired
     for path in sorted(obsolete):
         ctl("rm", path)
         registered.remove(path)
-        managed.remove(path)
+        managed.discard(path)
         save()
     for path in sorted(existing - registered):
         ctl("add", path)

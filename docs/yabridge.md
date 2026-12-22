@@ -42,6 +42,7 @@ Use these names under either `programs.reaper.yabridge` or `programs.yabridge`. 
 | `wine.package` | `wineWow64Packages.staging`, or `wineWow64Packages.yabridge` for stable | Choose the Wine build used across all prefixes. |
 | `wine.prefix` | `${config.home.homeDirectory}/.wine` | Set the absolute prefix path when no named prefixes are defined. |
 | `wine.initialize` | `false` | Initialize the default prefix if absent or empty. |
+| `managePluginPathsExclusively` | `false` | [Unregister undeclared directories](#exclusive-plugin-directories) during activation, including paths added manually. |
 | `pluginPaths` | [Five standard directories](#first-sync) | Set the list of directories to scan for each prefix. |
 | `prefixes` | `{}` | A nonempty set of named prefixes replaces the single default prefix. |
 | `prefixes.<name>.path` | Required | Set the absolute path for this prefix. |
@@ -211,9 +212,28 @@ Initialization defaults to off. When enabled, activation uses `wineboot -i` for 
 
 Nonempty `settings` creates a `yabridge.toml` in each wrapper directory. Move any existing files aside before enabling this. The [first matching rule wins](https://github.com/robbert-vdh/yabridge/blob/master/README.md#configuration). Patterns listed in `settingsOrder` come first, followed by remaining patterns alphabetically with `*` last. An empty settings set leaves these files unmanaged.
 
+## Exclusive plugin directories
+
+If the same plugin exists in two Wine prefixes, both copies can compete for one Linux wrapper. Use `yabridgectl list` to check for old registrations. If you want Nix to control the entire registry, include every directory you still need across all DAWs, then enable exclusive management.
+
+```nix
+programs.reaper.yabridge = {
+  enable = true;
+  managePluginPathsExclusively = true;
+  prefixes.general.path = "${config.home.homeDirectory}/.wine-audio";
+  sync.prune = false;
+};
+```
+
+On activation, the module unregisters every path outside the combined `pluginPaths` of all configured prefixes. It keeps declared registrations even when temporarily unavailable and adds newly discovered directories that exist. An empty combined list unregisters **all** directories. This does not delete Wine prefixes, Windows plugins or blacklist entries. Declaring two copies of the same plugin can still cause a conflict.
+
+Registration changes apply even with `sync.enable = false`. Sync updates wrappers to point at the remaining plugins. Only `sync.prune = true` removes orphaned wrappers. For the first switch, leave pruning off and check `yabridgectl list` and `yabridgectl status` before enabling it. If REAPER cached a failed scan, retry failed plugins in its VST preferences.
+
+`yabridge-run` never unregisters directories. Manual additions remain until the next exclusive activation. Turning the option off preserves future manual registrations but does not restore removed ones.
+
 ## Activation and cleanup
 
-Activation first handles prefix initialization and directory registration. It records directories it added in `$XDG_STATE_HOME/yabridge/managed.json`. Removing a managed directory from your declaration unregisters it on the next enabled activation. Paths you registered manually stay registered.
+Activation first handles prefix initialization and directory registration. It records directories it added in `$XDG_STATE_HOME/yabridge/managed.json`. Removing a managed directory from your declaration unregisters it on the next enabled activation. By default, paths you registered manually stay registered. [Exclusive management](#exclusive-plugin-directories) changes this behavior.
 
 **Sync is a separate step.** It creates Linux wrappers for Windows plugins and updates outdated wrappers. It runs once per activation, with no background watcher. After installing a plugin in an already registered directory, run `yabridgectl sync` or activate again, then rescan in your DAW.
 
@@ -228,7 +248,7 @@ You can combine force and prune. These settings apply only to activation. For a 
 
 **Pruning affects the entire yabridgectl registry**, including manual registrations and wrappers used by other DAWs. The module skips automatic pruning if a registered directory is missing. An offline drive can still appear as an empty directory, so leave pruning off when plugin storage may be unavailable. Run `yabridgectl sync` without `--prune` to review reported leftovers first.
 
-Disabling the module leaves registrations, prefixes and generated wrappers on disk. To unregister managed directories first, set `prefixes = {};`, `pluginPaths = [];` and `sync.prune = false;` while enabled. Activate, review `yabridgectl status` and optionally run `yabridgectl sync --prune` before disabling the module.
+Disabling the module leaves registrations, prefixes and generated wrappers on disk. To unregister only module-managed directories first, set `managePluginPathsExclusively = false;`, `prefixes = {};`, `pluginPaths = [];` and `sync.prune = false;` while enabled. Activate, review `yabridgectl status` and optionally run `yabridgectl sync --prune` before disabling the module.
 
 ## Verification
 

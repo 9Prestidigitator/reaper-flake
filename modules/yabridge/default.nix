@@ -48,7 +48,7 @@
     inherit prefixes;
     configHome = config.xdg.configHome;
     desktop = cfg.runner.desktop.enable;
-    inherit (cfg) sync;
+    inherit (cfg) sync managePluginPathsExclusively;
     inherit (cfg.runner) autoSync;
     winetricks = cfg.runner.winetricks.enable;
   });
@@ -95,6 +95,7 @@ in {
       initialize = lib.mkEnableOption "initialization of the default prefix";
     };
     prefixes = option (types.attrsOf (types.submodule {options = prefixOptions;})) {} "Named prefixes replacing the default prefix.";
+    managePluginPathsExclusively = lib.mkEnableOption "unregistering all plugin directories outside the configured paths during activation, including manually registered directories";
     pluginPaths = option paths ["drive_c/Program Files/VstPlugins" "drive_c/Program Files/Steinberg/VstPlugins" "drive_c/Program Files/Common Files/VST2" "drive_c/Program Files/Common Files/VST3" "drive_c/Program Files/Common Files/CLAP"] "Default plugin directories, absolute or relative to each prefix.";
     runner = {
       enable = option types.bool true "Install yabridge-run and shell completions.";
