@@ -130,7 +130,10 @@
         devShells.default = pkgs.callPackage ./devshell.nix {};
 
         checks =
-          pkgs.lib.optionalAttrs (system == "x86_64-linux") {yabridge = import ./tests/yabridge.nix {inherit pkgs inputs;};}
+          pkgs.lib.optionalAttrs (system == "x86_64-linux") {
+            yabridge-platforms = import ./tests/yabridge-platforms.nix {inherit pkgs inputs;};
+            yabridge = import ./tests/yabridge.nix {inherit pkgs inputs;};
+          }
           // {
             managed-launcher = pkgs.callPackage ./tests/managed-launcher.nix {};
             reapack = reapackPackage;

@@ -1,6 +1,8 @@
 # Windows plugins with yabridge
 
-On `x86_64-linux`, importing `reaper-flake.homeModules.reaper` gives you the following shortcut.
+Yabridge runs only on `x86_64-linux`. On ARM Linux and both macOS targets, Home Manager silently ignores yabridge settings, including prefix initialization and REAPER search paths. You can share a single configuration across these platforms.
+
+Importing `reaper-flake.homeModules.reaper` gives you the following shortcut.
 
 ```nix
 programs.reaper = {

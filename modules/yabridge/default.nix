@@ -100,29 +100,21 @@ in {
     settings = option (types.attrsOf toml.type) {} "Plugin glob patterns mapped to yabridge TOML options.";
     settingsOrder = option (types.listOf types.str) [] "Patterns to write first, in match order. Remaining patterns sort alphabetically with * last.";
   };
-  config = lib.mkIf cfg.enable (lib.mkMerge [
-    {
-      assertions = [
-        {
-          assertion = supported;
-          message = "yabridge requires x86_64-linux.";
-        }
-        {
-          assertion = !stable || (cfg.pullRequests == [] && cfg.extraPatches == []);
-          message = "yabridge patches require a master-based variant.";
-        }
-        {
-          assertion = lib.all (p: builtins.elem p patterns) cfg.settingsOrder;
-          message = "yabridge.settingsOrder contains an unknown pattern.";
-        }
-      ];
-    }
-    (lib.mkIf supported {
-      home.packages = [cfg.package cli cfg.wine.package];
-      home.file = lib.mkIf (cfg.settings != {}) (lib.genAttrs (map (dir: "${dir}/yabridge/yabridge.toml") [".vst" ".vst3" ".clap"]) (_: {source = settingsFile;}));
-      home.activation.yabridge = lib.hm.dag.entryAfter ["writeBoundary" "linkGeneration"] ''
-        run ${activation}
-      '';
-    })
-  ]);
+  config = lib.mkIf (supported && cfg.enable) {
+    assertions = [
+      {
+        assertion = !stable || (cfg.pullRequests == [] && cfg.extraPatches == []);
+        message = "yabridge patches require a master-based variant.";
+      }
+      {
+        assertion = lib.all (p: builtins.elem p patterns) cfg.settingsOrder;
+        message = "yabridge.settingsOrder contains an unknown pattern.";
+      }
+    ];
+    home.packages = [cfg.package cli cfg.wine.package];
+    home.file = lib.mkIf (cfg.settings != {}) (lib.genAttrs (map (dir: "${dir}/yabridge/yabridge.toml") [".vst" ".vst3" ".clap"]) (_: {source = settingsFile;}));
+    home.activation.yabridge = lib.hm.dag.entryAfter ["writeBoundary" "linkGeneration"] ''
+      run ${activation}
+    '';
+  };
 }

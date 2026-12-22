@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.programs.reaper;
@@ -8,7 +9,7 @@
   alias = key: lib.mkAliasOptionModule (["programs" "reaper" "yabridge"] ++ lib.splitString "." key) (["programs" "yabridge"] ++ lib.splitString "." key);
 in {
   imports = map alias ["enable" "variant" "pullRequests" "extraPatches" "package" "ctlPackage" "wine.package" "wine.prefix" "wine.initialize" "prefixes" "pluginPaths" "sync.enable" "sync.force" "sync.prune" "settings" "settingsOrder"];
-  config = lib.mkIf (cfg.enable && config.programs.yabridge.enable) {
+  config = lib.mkIf (pkgs.stdenv.hostPlatform.system == "x86_64-linux" && cfg.enable && config.programs.yabridge.enable) {
     programs.reaper.preferences.plugIns = {
       vst.searchPaths = lib.mkIf (!plugins.vst.enableUserPaths) ["~/.vst/yabridge" "~/.vst3/yabridge"];
       clap.searchPaths = lib.mkIf (!plugins.clap.enableUserPaths) ["~/.clap/yabridge"];
