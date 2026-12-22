@@ -69,6 +69,26 @@
         };
       }
     ];
+  allPaths = evaluate [
+    homeModules.yabridge
+    {
+      programs.yabridge = {
+        enable = true;
+        managePluginPathsExclusively = true;
+        prefixes.general.path = "${home}/wine";
+        pluginPaths = pkgs.lib.concatMap (root:
+          map (dir: "drive_c/${root}/${dir}") [
+            "VstPlugins"
+            "Steinberg/VstPlugins"
+            "Common Files/VST2"
+            "Common Files/VST3"
+            "Common Files/CLAP"
+          ]) ["Program Files" "Program Files (x86)"];
+        sync.prune = true;
+      };
+    }
+  ];
+  wrappedCtl = builtins.head (builtins.filter (pkg: (pkg.name or "") == "yabridgectl") allPaths.home.packages);
   exclusiveEmpty = evaluate [
     homeModules.yabridge
     {
@@ -157,7 +177,7 @@ in
       ${integrated.home.activation.yabridge.data}
       ${integrated.home.activation.yabridge.data}
       "$ctl" list
-      test "$("$ctl" list | wc -l)" = 3
+      test "$("$ctl" list | wc -l)" = 7
       test -f .vst/yabridge/Test.so
       test -f .clap/yabridge/Third.clap
       test -f .vst3/yabridge/Second.vst3/Contents/x86_64-linux/Second.so
@@ -173,7 +193,7 @@ in
       link=.vst3/yabridge/Second.vst3/Contents/x86_64-win/Second.vst3
       test "$(readlink "$link")" = "$HOME/manual/Second.vst3"
       ${(exclusive false).home.activation.yabridge.data}
-      test "$("$ctl" list | wc -l)" = 2
+      test "$("$ctl" list | wc -l)" = 6
       "$ctl" list | grep -Fx "$vst"
       "$ctl" list | grep -Fx "$HOME/other/Audio"
       test "$(readlink "$link")" = "$HOME/manual/Second.vst3"
@@ -187,5 +207,45 @@ in
       test -z "$("$ctl" list)"
       test -f .vst/yabridge/Test.so
       test -f "$vst/Test.dll"
+      # Register ten paths while nine are absent. Preserve CLI settings and comments.
+      registry="$XDG_CONFIG_HOME/yabridgectl/config.toml"
+      "$ctl" blacklist add "$HOME/manual"
+      echo '# user comment' >> "$registry"
+      cp "$registry" before.toml
+      ${allPaths.home.activation.yabridge.data}
+      test "$("$ctl" list | wc -l)" = 10
+      test ! -e "wine/drive_c/Program Files (x86)"
+      grep -Fx '# user comment' "$registry"
+      python3 - "$registry" <<'PY'
+      import sys, tomllib
+      from pathlib import Path
+      before, after = [tomllib.loads(Path(p).read_text()) for p in ["before.toml", sys.argv[1]]]
+      before.pop("plugin_dirs")
+      expected = {str(Path.home() / "wine/drive_c" / root / sub)
+                  for root in ("Program Files", "Program Files (x86)")
+                  for sub in ("VstPlugins", "Steinberg/VstPlugins", "Common Files/VST2", "Common Files/VST3", "Common Files/CLAP")}
+      assert set(after.pop("plugin_dirs")) == expected
+      assert before == after
+      PY
+      cp "$registry" repeat.toml
+      ${allPaths.home.activation.yabridge.data}
+      cmp repeat.toml "$registry"
+      # Ordinary CLI sync discovers an installer-created directory without activation.
+      later="$HOME/wine/drive_c/Program Files/Common Files/CLAP"
+      mkdir -p "$later"
+      cp plugin.dll "$later/Later.clap"
+      ${wrappedCtl}/bin/yabridgectl sync --no-verify
+      test -f .clap/yabridge/Later.clap
+      mv "$later" offline
+      ${allPaths.home.activation.yabridge.data}
+      test -f .clap/yabridge/Later.clap
+      mv offline "$later"
+      mv "$vst" offline
+      ${allPaths.home.activation.yabridge.data}
+      test -f .vst/yabridge/Test.so
+      mv offline "$vst"
+      mv "$later/Later.clap" removed.clap
+      ${allPaths.home.activation.yabridge.data}
+      test ! -e .clap/yabridge/Later.clap
       touch "$out"
     ''

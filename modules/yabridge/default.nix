@@ -52,8 +52,10 @@
     inherit (cfg.runner) autoSync;
     winetricks = cfg.runner.winetricks.enable;
   });
+  python = pkgs.python3.withPackages (ps: [ps.tomlkit]);
   runner = pkgs.callPackage ./runner.nix {
     inherit cli spec;
+    python3 = python;
     wine = cfg.wine.package;
     withWinetricks = cfg.runner.winetricks.enable;
     withDesktop = cfg.runner.desktop.enable;
@@ -73,7 +75,7 @@
     set -eu
     export PATH="${lib.makeBinPath [cli cfg.wine.package pkgs.coreutils]}:$PATH"
     export XDG_CONFIG_HOME=${lib.escapeShellArg config.xdg.configHome}
-    exec ${pkgs.python3}/bin/python3 ${./activate.py} ${spec}
+    exec ${python}/bin/python3 ${./activate.py} ${spec}
   '';
 in {
   key = "reaper-flake/yabridge";
@@ -96,7 +98,7 @@ in {
     };
     prefixes = option (types.attrsOf (types.submodule {options = prefixOptions;})) {} "Named prefixes replacing the default prefix.";
     managePluginPathsExclusively = lib.mkEnableOption "unregistering all plugin directories outside the configured paths during activation, including manually registered directories";
-    pluginPaths = option paths ["drive_c/Program Files/VstPlugins" "drive_c/Program Files/Steinberg/VstPlugins" "drive_c/Program Files/Common Files/VST2" "drive_c/Program Files/Common Files/VST3" "drive_c/Program Files/Common Files/CLAP"] "Default plugin directories, absolute or relative to each prefix.";
+    pluginPaths = option paths ["drive_c/Program Files/VstPlugins" "drive_c/Program Files/Steinberg/VstPlugins" "drive_c/Program Files/Common Files/VST2" "drive_c/Program Files/Common Files/VST3" "drive_c/Program Files/Common Files/CLAP"] "Plugin directories to register even when absent, absolute or relative to each prefix.";
     runner = {
       enable = option types.bool true "Install yabridge-run and shell completions.";
       autoSync = lib.mkEnableOption "syncing after successful EXE and MSI runs";

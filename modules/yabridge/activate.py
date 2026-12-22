@@ -6,6 +6,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+
+import tomlkit
 
 
 def initialize(prefix):
@@ -39,46 +42,76 @@ def reconcile(spec, selected=None):
         update_registry(spec, state, selected)
 
 
+def replace_text(path, text):
+    if path.exists() and path.read_text() == text:
+        return
+    tmp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w")
+    try:
+        with tmp:
+            tmp.write(text)
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
+def wrapper_sources():
+    # A manual sync may have installed plugins between two activations.
+    for fmt in (".vst", ".vst3", ".clap"):
+        root = Path.home() / fmt / "yabridge"
+        for link in root.rglob("*"):
+            if link.is_symlink():
+                yield link.resolve()
+
+
 def update_registry(spec, state, selected):
     managed = set(json.loads(state.read_text())) if state.exists() else set()
+    pending_file = state.with_name("pending.json")
+    pending = (
+        set(json.loads(pending_file.read_text())) if pending_file.exists() else set()
+    )
 
     def ctl(*args):
         subprocess.run(["yabridgectl", *args], check=True, stdin=subprocess.DEVNULL)
 
-    registered = set(
-        subprocess.check_output(["yabridgectl", "list"], text=True).splitlines()
-    )
+    # Let the installed CLI validate the configuration and supply its defaults.
+    subprocess.run(["yabridgectl", "list"], check=True, stdout=subprocess.DEVNULL)
+    config = (Path(spec["configHome"]) / "yabridgectl/config.toml").resolve()
+    doc = tomlkit.parse(config.read_text())
+    original = doc.get("plugin_dirs", [])
+    registered = set(original)
     prefixes = spec["prefixes"]
     if selected is None:
         desired = set().union(*(directories(p) for p in prefixes.values()))
+        retained = (
+            set() if spec["managePluginPathsExclusively"] else registered - managed
+        )
     else:
         desired = directories(prefixes[selected])
-    existing = {p for p in desired if Path(p).is_dir()}
-    initial = managed.copy()
-    managed &= registered
+        retained = registered
 
-    def save():
-        tmp = state.with_suffix(".tmp")
-        tmp.write_text(json.dumps(sorted(managed)))
-        tmp.replace(state)
+    # Only claim paths added by the module, even in exclusive mode.
+    added = desired - registered
+    target = retained | desired
+    managed = (managed & registered & target) | added
+    missing = {p for p in target if not Path(p).is_dir()}
+    # Existing registrations without history are conservatively treated as seen.
+    pending = (pending | added) & missing
+    if (
+        pending
+        and selected is None
+        and spec["sync"]["enable"]
+        and spec["sync"]["prune"]
+    ):
+        for source in wrapper_sources():
+            pending = {p for p in pending if not source.is_relative_to(p)}
+            if not pending:
+                break
 
-    if initial != managed:
-        save()
-    # Keep ownership history separate from the removal policy. Returning to
-    # shared mode must preserve pre-existing manual registrations.
-    obsolete = set()
-    if selected is None:
-        candidates = registered if spec["managePluginPathsExclusively"] else managed
-        obsolete = candidates - desired
-    for path in sorted(obsolete):
-        ctl("rm", path)
-        registered.remove(path)
-        managed.discard(path)
-        save()
-    for path in sorted(existing - registered):
-        ctl("add", path)
-        managed.add(path)
-        save()
+    if len(original) != len(target) or registered != target:
+        doc["plugin_dirs"] = tomlkit.item(sorted(target)).multiline(True)
+        replace_text(config, tomlkit.dumps(doc))
+    replace_text(state, json.dumps(sorted(managed)))
+    replace_text(pending_file, json.dumps(sorted(pending)))
 
     if selected is not None:
         ctl("sync", "--no-verify")
@@ -90,10 +123,11 @@ def update_registry(spec, state, selected):
         if sync["force"]:
             flags.append("--force")
         if sync["prune"]:
-            missing = [p for p in registered if not Path(p).is_dir()]
-            if missing:
+            unavailable = missing - pending
+            if unavailable:
                 print(
-                    "Skipping yabridge pruning because a registered directory is missing",
+                    "Skipping yabridge pruning because previously registered directories are unavailable: "
+                    + ", ".join(sorted(unavailable)),
                     file=sys.stderr,
                 )
             else:
