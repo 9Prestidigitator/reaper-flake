@@ -113,6 +113,7 @@ For a larger configuration covering themes, layouts, menus, actions, preferences
 - SWS and its 16-slot custom color palette.
 - REAPER themes and theme packages, including `.ReaperTheme`/`.ReaperThemeZip` assets, scripts, and fonts. Direct `theme.colorThemes` links currently accept `.ReaperThemeZip` files; packages can provide either format.
 - VST, VST3, CLAP, and LV2 search paths, including Nix-installed plugins.
+- [Windows VST2, VST3, and CLAP plugins through yabridge](docs/yabridge.md) on x86-64 Linux, with shared Wine prefixes and optional upstream patches.
 - Linux SWELL color themes and the experimental native-Wayland build.
 - Additional runtime libraries for community extensions and plug-ins.
 
@@ -300,6 +301,7 @@ programs.reaper.swell.colortheme = {
 | `reaimgui-wayland` | Locked ReaImGui PR #39 head | Experimental ReaImGui with Wayland and GDK backends for Linux |
 | `js-reascriptapi`   | 1.310    | js_ReaScriptAPI extension                           |
 | `swell-wayland`     | Locked WDL PR #40 merge | Experimental native-Wayland SWELL library for Linux (upstream WDL + PR #40) |
+| [`yabridge` and `yabridgectl`](docs/yabridge.md) | Release, pinned master, experimental, ARA | Windows plugin bridge and CLI for x86-64 Linux |
 
 The flake’s package outputs target `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, and `aarch64-darwin` where the upstream package supports them. REAPER is proprietary software; enable unfree packages in the Nixpkgs configuration used to build it.
 
