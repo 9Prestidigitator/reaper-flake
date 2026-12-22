@@ -1,6 +1,8 @@
 {
   pkgs,
   inputs,
+  homeModules,
+  provider,
 }: let
   check = system: let
     target = import inputs.nixpkgs {
@@ -11,7 +13,9 @@
       (inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = target;
         modules = [
-          inputs.self.homeModules.reaper
+          homeModules.reaper
+          homeModules.yabridge
+          provider
           {
             home = {
               username = "test";
@@ -27,15 +31,7 @@
                 vst.enableUserPaths = false;
                 clap.enableUserPaths = false;
               };
-              yabridge = {
-                inherit enable;
-                package = throw "unsupported bridge package evaluated";
-                wine.initialize = true;
-                settings."*".group = "test";
-                # This combination would fail validation on a supported platform.
-                variant = "stable";
-                pullRequests = [527];
-              };
+              yabridge.enable = enable;
             };
           }
         ];

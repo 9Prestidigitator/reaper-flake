@@ -19,7 +19,7 @@ The enabled example is an opinionated, community-informed music-production setup
 
 ## Optional Windows plugins
 
-[`yabridge.nix`](yabridge.nix) uses pinned master with an existing `~/.wine-audio` prefix and Wine installed separately. To use it, uncomment `./yabridge.nix` in the imports in [`flake.nix`](flake.nix). If you want Home Manager to install Wine, remove `wine.install = false;`.
+To opt in, uncomment the `yabridge-flake` input and all three optional imports in [flake.nix](flake.nix). The standalone module supplies the bridge and the REAPER compatibility module enables the `programs.reaper.yabridge` options in [yabridge.nix](yabridge.nix). This example uses pinned master with an existing `~/.wine-audio` prefix and Wine installed separately. Remove `wine.install = false;` to install Wine through Home Manager.
 
 **Review `sync.prune` before enabling this example.** The separate REAPER resource directory does not isolate yabridgectl's registry or plugin wrappers. The example enables automatic removal of verified orphaned centralized wrappers shared by all your DAWs. For a first run, set `prune = false;` and review `yabridgectl status` after activation.
 
