@@ -2,6 +2,10 @@
   description = "REAPER flake";
 
   inputs = {
+    yabridge = {
+      url = "github:robbert-vdh/yabridge/master";
+      flake = false;
+    };
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -113,7 +117,11 @@
               waylandSource = inputs.reaimgui-wayland;
             };
             swell-wayland = swellWayland;
-          };
+          }
+          // pkgs.lib.optionalAttrs (system == "x86_64-linux") (import ./packages/yabridge {
+            inherit pkgs;
+            source = inputs.yabridge;
+          });
 
         devShells.default = pkgs.callPackage ./devshell.nix {};
 

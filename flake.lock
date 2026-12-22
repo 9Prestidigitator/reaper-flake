@@ -59,7 +59,8 @@
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "reaimgui-wayland": "reaimgui-wayland",
-        "wdl": "wdl"
+        "wdl": "wdl",
+        "yabridge": "yabridge"
       }
     },
     "wdl": {
@@ -76,6 +77,23 @@
         "owner": "justinfrankel",
         "ref": "pull/40/merge",
         "repo": "WDL",
+        "type": "github"
+      }
+    },
+    "yabridge": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794173601,
+        "narHash": "sha256-uJ3fLmmp1X4jUmNkYUWpS5jhNxJZLJsFMWXd918XHTY=",
+        "owner": "robbert-vdh",
+        "repo": "yabridge",
+        "rev": "7529c2d67330f7507649e903ce90782b58153a95",
+        "type": "github"
+      },
+      "original": {
+        "owner": "robbert-vdh",
+        "ref": "master",
+        "repo": "yabridge",
         "type": "github"
       }
     }
