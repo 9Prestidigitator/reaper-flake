@@ -82,6 +82,7 @@ in {
     package = option types.package packages."yabridge${suffix}" "Bridge package.";
     ctlPackage = option types.package packages."yabridgectl${suffix}" "Matching yabridgectl package.";
     wine = {
+      install = option types.bool true "Add the selected Wine package to the user profile. The bridge, CLI and prefix initialization always use wine.package internally.";
       package = option types.package (
         if stable
         then bridgePkgs.wineWow64Packages.yabridge
@@ -111,7 +112,7 @@ in {
         message = "yabridge.settingsOrder contains an unknown pattern.";
       }
     ];
-    home.packages = [cfg.package cli cfg.wine.package];
+    home.packages = [cfg.package cli] ++ lib.optional cfg.wine.install cfg.wine.package;
     home.file = lib.mkIf (cfg.settings != {}) (lib.genAttrs (map (dir: "${dir}/yabridge/yabridge.toml") [".vst" ".vst3" ".clap"]) (_: {source = settingsFile;}));
     home.activation.yabridge = lib.hm.dag.entryAfter ["writeBoundary" "linkGeneration"] ''
       run ${activation}

@@ -11,7 +11,7 @@ programs.reaper = {
 };
 ```
 
-Home Manager installs Wine, yabridge and yabridgectl into your user profile. Other native DAWs such as Bitwig can scan the same wrappers. Sandboxed DAWs also need access to your profile, prefixes and plugin directories. Other users' profiles are unaffected.
+By default, Home Manager installs Wine, yabridge and yabridgectl into your user profile. Other native DAWs such as Bitwig can scan the same wrappers. Sandboxed DAWs also need access to your profile, prefixes and plugin directories. Other users' profiles are unaffected.
 
 To use yabridge independently, import only the standalone module.
 
@@ -64,6 +64,20 @@ programs.yabridge = {
 `pullRequests` adds [pinned diffs](../packages/yabridge/prs.nix) after the variant's patches, removing duplicates. Available numbers include 500, 526, 527 and 548 above, plus 509 (thread priority), 532 (mouse events), 533 (repainting), 534 (host recovery, adapted for master), 538 (modal loops) and 544 (JUCE menus). Patches can overlap. Start with a small set and rebuild after changes. `extraPatches` runs last. Both options require a master-based variant.
 
 For custom builds, override `package` and `ctlPackage` together with compatible derivations. Set `wine.package` to a Wine build with development tools to change the loader and build dependencies. Changing Wine may update prefixes on first use. Back them up before switching. Avoid adding another Wine package with conflicting binaries to the same profile.
+
+## Manage Wine separately
+
+If NixOS or another Home Manager module already installs Wine, set `wine.install = false` to keep this module from adding Wine to `home.packages`.
+
+```nix
+programs.reaper.yabridge = {
+  enable = true;
+  wine.install = false;
+  wine.package = pkgs.wineWow64Packages.staging;
+};
+```
+
+The default is `true`. Either way, the bridge, CLI and prefix initialization use `wine.package` directly, so Wine remains a Nix store dependency. Choose the same Wine derivation you use for installing plugins. The standalone option is `programs.yabridge.wine.install`.
 
 ## Prefixes and settings
 

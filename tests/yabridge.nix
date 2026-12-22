@@ -32,6 +32,7 @@
         };
         yabridge = {
           enable = true;
+          wine.install = false;
           prefixes = {
             first.path = "${home}/wine";
             second = {
@@ -67,6 +68,10 @@ in
   assert !(disabled.home.activation ? yabridge);
   assert standalone.programs.yabridge.package == inputs.self.packages.x86_64-linux.yabridge-git;
   assert integrated.programs.yabridge.enable;
+  assert builtins.elem standalone.programs.yabridge.wine.package standalone.home.packages;
+  assert !(builtins.elem integrated.programs.yabridge.wine.package integrated.home.packages);
+  assert builtins.elem integrated.programs.yabridge.package integrated.home.packages;
+  assert integrated.programs.yabridge.package == standalone.programs.yabridge.package;
   assert plugins.vst.searchPaths == ["~/.vst/yabridge" "~/.vst3/yabridge"];
   assert plugins.clap.searchPaths == ["~/.clap/yabridge"];
     pkgs.runCommand "yabridge-integration" {nativeBuildInputs = [pkgs.python3];} ''
