@@ -2,6 +2,7 @@
   pkgs,
   source,
   wine ? pkgs.wineWow64Packages.staging,
+  stableWine ? pkgs.wineWow64Packages.yabridge,
   extraPatches ? [],
   pullRequests ? [],
 }: let
@@ -37,6 +38,10 @@
       mesonFlags = old.mesonFlags ++ lib.optional withAra "-Dara=true";
       postPatch =
         old.postPatch
+        + lib.optionalString (builtins.elem 534 selected) ''
+          # PR 534 calls through the proxy, which was only forward-declared.
+          sed -i '/#include "plug-view-proxy.h"/a #include "plugin-proxy.h"' src/plugin/bridges/vst3-impls/plug-view-proxy.cpp
+        ''
         + lib.optionalString withAra ''
           cp -R --no-preserve=mode,ownership ${ara} subprojects/ara
           cp subprojects/packagefiles/ara/meson.build subprojects/ara/
@@ -65,5 +70,6 @@ in {
   yabridgectl-experimental = ctl;
   yabridge-ara = mkBridge [500];
   yabridgectl-ara = ctl;
-  inherit (pkgs) yabridge yabridgectl;
+  yabridge = pkgs.yabridge.override {wineWow64Packages = pkgs.wineWow64Packages // {yabridge = stableWine;};};
+  yabridgectl = pkgs.yabridgectl.override {wineWow64Packages = pkgs.wineWow64Packages // {yabridge = stableWine;};};
 }

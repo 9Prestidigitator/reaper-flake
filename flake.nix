@@ -2,6 +2,10 @@
   description = "REAPER flake";
 
   inputs = {
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     yabridge = {
       url = "github:robbert-vdh/yabridge/master";
       flake = false;
@@ -125,85 +129,93 @@
 
         devShells.default = pkgs.callPackage ./devshell.nix {};
 
-        checks = {
-          managed-launcher = pkgs.callPackage ./tests/managed-launcher.nix {};
-          reapack = reapackPackage;
+        checks =
+          pkgs.lib.optionalAttrs (system == "x86_64-linux") {yabridge = import ./tests/yabridge.nix {inherit pkgs inputs;};}
+          // {
+            managed-launcher = pkgs.callPackage ./tests/managed-launcher.nix {};
+            reapack = reapackPackage;
 
-          actions-shortcuts = pkgs.callPackage ./tests/actions-shortcuts.nix {};
+            actions-shortcuts = pkgs.callPackage ./tests/actions-shortcuts.nix {};
 
-          transport = pkgs.callPackage ./tests/transport.nix {};
+            transport = pkgs.callPackage ./tests/transport.nix {};
 
-          menus-replacement = pkgs.callPackage ./tests/menus-replacement.nix {};
+            menus-replacement = pkgs.callPackage ./tests/menus-replacement.nix {};
 
-          plugin-paths = pkgs.callPackage ./tests/plugin-paths.nix {};
+            plugin-paths = pkgs.callPackage ./tests/plugin-paths.nix {};
 
-          option-helpers = pkgs.callPackage ./tests/option-helpers.nix {};
+            option-helpers = pkgs.callPackage ./tests/option-helpers.nix {};
 
-          preference-schema = pkgs.callPackage ./tests/preference-schema.nix {};
+            preference-schema = pkgs.callPackage ./tests/preference-schema.nix {};
 
-          sws-colors = pkgs.callPackage ./tests/sws-colors.nix {};
+            sws-colors = pkgs.callPackage ./tests/sws-colors.nix {};
 
-          activation-dry-run = pkgs.callPackage ./tests/activation-dry-run.nix {
-            reaimguiWaylandSource = inputs.reaimgui-wayland;
+            activation-dry-run = pkgs.callPackage ./tests/activation-dry-run.nix {
+              reaimguiWaylandSource = inputs.reaimgui-wayland;
+            };
+
+            activation-guard =
+              pkgs.runCommand "reaper-activation-guard-tests" {
+                nativeBuildInputs = [pkgs.python3] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.procps];
+                PGREP_FOR_TESTS =
+                  if pkgs.stdenv.hostPlatform.isDarwin
+                  then "/usr/bin/pgrep"
+                  else pkgs.lib.getExe' pkgs.procps "pgrep";
+                REAPER_RUNNING_SCRIPT = ./scripts/reaper-is-running.sh;
+                SHELL_FOR_TESTS = pkgs.runtimeShell;
+              } ''
+                python3 ${./tests/test_activation_guard.py} -v
+                touch "$out"
+              '';
+
+            reaper2nix =
+              pkgs.runCommand "reaper2nix-tests" {
+                nativeBuildInputs = [pkgs.python3];
+                REAPER2NIX_SCRIPT = ./scripts/reaper2nix.py;
+              } ''
+                python3 ${./tests/test_reaper2nix.py} -v
+                touch "$out"
+              '';
+
+            schema =
+              pkgs.runCommand "reaper-schema-tests" {
+                nativeBuildInputs = [pkgs.python3];
+                REAPER_SCHEMA_PATH = reaperSchema;
+                REAPER2NIX_SCRIPT = ./scripts/reaper2nix.py;
+                REAPER_HOST_SYSTEM = system;
+              } ''
+                python3 ${./tests/test_schema.py} -v
+                touch "$out"
+              '';
+
+            reapack-startup =
+              pkgs.runCommand "reapack-startup-tests" {
+                nativeBuildInputs = [pkgs.lua];
+                LUA = pkgs.lib.getExe pkgs.lua;
+                REAPACK_MODULE = ./modules/extensions/reapack.nix;
+              } ''
+                ${pkgs.python3.interpreter} ${./tests/test_reapack_startup.py} -v
+                touch "$out"
+              '';
+
+            write-config =
+              pkgs.runCommand "reaper-write-config-tests" {
+                nativeBuildInputs = [pkgs.python3];
+                WRITE_CONFIG_SCRIPT = ./scripts/write_config.py;
+              } ''
+                python3 ${./tests/test_write_config.py} -v
+                touch "$out"
+              '';
           };
-
-          activation-guard =
-            pkgs.runCommand "reaper-activation-guard-tests" {
-              nativeBuildInputs = [pkgs.python3] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.procps];
-              PGREP_FOR_TESTS =
-                if pkgs.stdenv.hostPlatform.isDarwin
-                then "/usr/bin/pgrep"
-                else pkgs.lib.getExe' pkgs.procps "pgrep";
-              REAPER_RUNNING_SCRIPT = ./scripts/reaper-is-running.sh;
-              SHELL_FOR_TESTS = pkgs.runtimeShell;
-            } ''
-              python3 ${./tests/test_activation_guard.py} -v
-              touch "$out"
-            '';
-
-          reaper2nix =
-            pkgs.runCommand "reaper2nix-tests" {
-              nativeBuildInputs = [pkgs.python3];
-              REAPER2NIX_SCRIPT = ./scripts/reaper2nix.py;
-            } ''
-              python3 ${./tests/test_reaper2nix.py} -v
-              touch "$out"
-            '';
-
-          schema =
-            pkgs.runCommand "reaper-schema-tests" {
-              nativeBuildInputs = [pkgs.python3];
-              REAPER_SCHEMA_PATH = reaperSchema;
-              REAPER2NIX_SCRIPT = ./scripts/reaper2nix.py;
-              REAPER_HOST_SYSTEM = system;
-            } ''
-              python3 ${./tests/test_schema.py} -v
-              touch "$out"
-            '';
-
-          reapack-startup =
-            pkgs.runCommand "reapack-startup-tests" {
-              nativeBuildInputs = [pkgs.lua];
-              LUA = pkgs.lib.getExe pkgs.lua;
-              REAPACK_MODULE = ./modules/extensions/reapack.nix;
-            } ''
-              ${pkgs.python3.interpreter} ${./tests/test_reapack_startup.py} -v
-              touch "$out"
-            '';
-
-          write-config =
-            pkgs.runCommand "reaper-write-config-tests" {
-              nativeBuildInputs = [pkgs.python3];
-              WRITE_CONFIG_SCRIPT = ./scripts/write_config.py;
-            } ''
-              python3 ${./tests/test_write_config.py} -v
-              touch "$out"
-            '';
-        };
       };
 
+      flake.homeManagerModules = inputs.self.homeModules;
+      flake.homeModules.default = inputs.self.homeModules.reaper;
+      flake.homeModules.yabridge = import ./modules/yabridge {
+        source = inputs.yabridge;
+        bridgePkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
       flake.homeModules.reaper = {
-        imports = [./modules];
+        imports = [./modules inputs.self.homeModules.yabridge ./modules/yabridge/reaper.nix];
         _module.args.reaimguiWaylandSource = inputs.reaimgui-wayland;
         _module.args.wdlSource = inputs.wdl;
       };
