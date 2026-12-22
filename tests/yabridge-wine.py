@@ -6,7 +6,14 @@ import sys
 prefix = Path(os.environ["WINEPREFIX"])
 tool = Path(sys.argv[0]).name
 (Path.home() / "wine.json").write_text(
-    json.dumps({"prefix": str(prefix), "argv": [tool, *sys.argv[1:]]})
+    json.dumps(
+        {
+            "prefix": str(prefix),
+            "argv": [tool, *sys.argv[1:]],
+            "cwd": str(Path.cwd()),
+            "cmd": os.getenv("YABRIDGE_RUN_CMD"),
+        }
+    )
 )
 if tool == "wineboot":
     prefix.mkdir(exist_ok=True)

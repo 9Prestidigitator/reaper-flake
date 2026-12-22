@@ -60,6 +60,15 @@ assert not state.exists()
 call("first", "--no-sync", installer, "/S", "a b", "--sync")
 assert last() == ["wine", str(installer), "/S", "a b", "--sync"]
 assert not state.exists()
+script = folder / "Setup & extras.CmD"
+script.touch()
+call("first", "--no-sync", script, "/quiet", "a b", "a&b", "")
+assert last() == ["wine", "cmd.exe", "/d", "/v:off", "/c", "%YABRIDGE_RUN_CMD%"]
+record = json.loads(log.read_text())
+assert record["cwd"] == str(folder)
+assert record["cmd"] == r'".\Setup & extras.CmD" /quiet "a b" "a&b" ""'
+call("first", script, 'bad"arg', code=1)
+assert not state.exists()
 call("first", msi, "/quiet")
 assert last() == ["wine", "msiexec", "/i", "Z:" + str(msi), "/quiet"]
 assert json.loads(state.read_text()) == [str(folder)]

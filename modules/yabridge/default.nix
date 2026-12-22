@@ -111,7 +111,7 @@ in {
     pluginPaths = option paths ["drive_c/Program Files/VstPlugins" "drive_c/Program Files/Steinberg/VstPlugins" "drive_c/Program Files/Common Files/VST2" "drive_c/Program Files/Common Files/VST3" "drive_c/Program Files/Common Files/CLAP"] "Plugin directories to register even when absent, absolute or relative to each prefix.";
     runner = {
       enable = option types.bool true "Install yabridge-run and shell completions.";
-      autoSync = lib.mkEnableOption "syncing after successful EXE and MSI runs";
+      autoSync = lib.mkEnableOption "syncing after successful EXE, MSI and CMD runs";
       winetricks.enable = lib.mkEnableOption "Winetricks inside yabridge-run";
       desktop.enable = lib.mkEnableOption "a graphical prefix picker and installer desktop entry";
     };

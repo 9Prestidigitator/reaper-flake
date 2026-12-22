@@ -51,9 +51,9 @@ Use these names under either `programs.reaper.yabridge` or `programs.yabridge`. 
 | `prefixes.<name>.winetricks` | `[]` | Install an ordered list of Winetricks verbs in this prefix. |
 | `prefixes.<name>.pluginPaths` | Inherits `pluginPaths` | Replace the inherited list for this prefix. Use `[]` to declare no directories. |
 | `runner.enable` | `true` | Install [yabridge-run](#run-windows-installers) and completions for Bash, Zsh and Fish. |
-| `runner.autoSync` | `false` | Discover and sync plugins after an EXE or MSI exits successfully. |
+| `runner.autoSync` | `false` | Discover and sync plugins after an EXE, MSI or CMD exits successfully. |
 | `runner.winetricks.enable` | `false` | Make Winetricks available through the runner. |
-| `runner.desktop.enable` | `false` | Install a graphical prefix picker and an Open With entry for local EXE and MSI files. |
+| `runner.desktop.enable` | `false` | Install a graphical prefix picker and an Open With entry for local EXE, MSI and CMD files. |
 | `sync.enable` | `true` | Sync all registered directories during Home Manager activation. |
 | `sync.force` | `false` | Recreate unchanged wrappers during automatic sync. |
 | `sync.prune` | `false` | Remove verified orphaned centralized wrappers after automatic sync. |
@@ -72,9 +72,10 @@ yabridge-run general status
 yabridge-run general init
 yabridge-run general --sync "$HOME/Downloads/Plugin Setup.exe"
 yabridge-run general --sync "$HOME/Downloads/Plugin Suite.msi" /quiet
+yabridge-run general --sync "$HOME/Downloads/Install Plugins.cmd" /quiet
 ```
 
-Place `--sync` or `--no-sync` **before** the filename. Arguments after the filename go directly to the program. The runner opens EXEs with Wine and converts MSI paths to Windows paths for `msiexec /i`. Only run installers you trust. Wine prefixes do not sandbox Windows software.
+Place `--sync` or `--no-sync` **before** the filename. Arguments after the filename go directly to the program. The runner opens EXEs with Wine and converts MSI paths to Windows paths for `msiexec /i`. CMD scripts run through Wine’s `cmd.exe` from the script’s directory so relative paths work. CMD filenames and arguments cannot contain double quotes or line breaks. Only run installers and scripts you trust. Wine prefixes do not sandbox Windows software.
 
 With `--sync`, a successful exit registers any missing declarations for the selected prefix, then runs `yabridgectl sync --no-verify` across the shared registry. Runner sync never unregisters paths, forces updates or prunes wrappers. It works independently of the [activation sync options](#activation-and-cleanup). If a launcher exits before its child installer finishes, run `yabridge-run general sync` after installation. Rescan in your DAW to see new plugins.
 
@@ -98,7 +99,7 @@ programs.reaper.yabridge.runner = {
 };
 ```
 
-`autoSync` applies to every successful EXE or MSI invocation. Use `--no-sync` to skip one. For a utility such as Winetricks, use `--sync` explicitly if needed. The desktop option adds **Run Windows Installer with yabridge** to the application menu and file manager's Open With choices. Select a file and prefix, then confirm initialization if needed. The desktop launcher uses the same automatic sync setting.
+`autoSync` applies to every successful EXE, MSI or CMD invocation. Use `--no-sync` to skip one. For a utility such as Winetricks, use `--sync` explicitly if needed. The desktop option adds **Run Windows Installer with yabridge** to the application menu and file manager's Open With choices. Select a file and prefix, then confirm initialization if needed. The desktop launcher uses the same automatic sync setting.
 
 ## First sync
 

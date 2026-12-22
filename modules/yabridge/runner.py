@@ -10,6 +10,25 @@ import sys
 from activate import directories, initialize, reconcile
 
 
+PROGRAM_SUFFIXES = (".exe", ".msi", ".cmd")
+
+
+def cmd_line(file, args):
+    # Wine escapes literal quotes in argv. Expand the complete command once
+    # inside cmd.exe so it sees the intended quoting around paths and arguments.
+    parts = [".\\" + file.name, *args]
+    if any(any(c in part for c in '"\r\n') for part in parts):
+        raise ValueError(
+            "CMD filenames and arguments cannot contain quotes or newlines"
+        )
+    return " ".join(
+        f'"{part}"'
+        if not part or any(c.isspace() or c in "&|<>^()%!" for c in part)
+        else part
+        for part in parts
+    )
+
+
 def commands(spec):
     tools = [
         "init",
@@ -36,13 +55,13 @@ def desktop_args(spec, args):
                     "zenity",
                     "--file-selection",
                     "--title=Choose a Windows installer",
-                    "--file-filter=Windows programs | *.[eE][xX][eE] *.[mM][sS][iI]",
+                    "--file-filter=Windows programs | *.[eE][xX][eE] *.[mM][sS][iI] *.[cC][mM][dD]",
                 ],
                 text=True,
             ).rstrip("\n")
         ]
-    if len(args) != 1 or Path(args[0]).suffix.lower() not in (".exe", ".msi"):
-        raise ValueError("Choose one EXE or MSI file")
+    if len(args) != 1 or Path(args[0]).suffix.lower() not in PROGRAM_SUFFIXES:
+        raise ValueError("Choose one EXE, MSI or CMD file")
     if not Path(args[0]).is_file():
         raise ValueError("Installer file does not exist")
     rows = [
@@ -99,7 +118,7 @@ def run(spec, args):
     parser = argparse.ArgumentParser(
         prog="yabridge-run",
         usage="%(prog)s list | PREFIX [--sync | --no-sync] COMMAND [ARGS ...]",
-        description="Run an EXE, MSI or prefix command. Commands: "
+        description="Run an EXE, MSI, CMD or prefix command. Commands: "
         + ", ".join(commands(spec)),
     )
     parser.add_argument("prefix", choices=prefixes)
@@ -140,6 +159,8 @@ def run(spec, args):
 
     env = dict(os.environ, WINEPREFIX=str(path))
     wine = env["WINE"]
+    cwd = None
+    extra = opts.args
     auto_sync = False
     if cmd == "stop":
         argv = [env["WINESERVER"], "-k"]
@@ -154,11 +175,16 @@ def run(spec, args):
     else:
         auto_sync = spec["autoSync"]
         file = Path(cmd).absolute()
-        if not file.is_file() or file.suffix.lower() not in (".exe", ".msi"):
+        if not file.is_file() or file.suffix.lower() not in PROGRAM_SUFFIXES:
             parser.error(
-                f"Expected an existing EXE or MSI file or a known command, got {cmd!r}"
+                f"Expected an existing EXE, MSI or CMD file or a known command, got {cmd!r}"
             )
-        if file.suffix.lower() == ".msi":
+        if file.suffix.lower() == ".cmd":
+            cwd = file.parent
+            env["YABRIDGE_RUN_CMD"] = cmd_line(file, extra)
+            argv = [wine, "cmd.exe", "/d", "/v:off", "/c", "%YABRIDGE_RUN_CMD%"]
+            extra = []
+        elif file.suffix.lower() == ".msi":
             windows_path = subprocess.check_output(
                 ["winepath", "-w", str(file)], env=env, text=True
             ).rstrip("\r\n")
@@ -166,7 +192,7 @@ def run(spec, args):
         else:
             argv = [wine, str(file)]
 
-    result = subprocess.run([*argv, *opts.args], env=env)
+    result = subprocess.run([*argv, *extra], env=env, cwd=cwd)
     if result.returncode:
         return result.returncode if result.returncode > 0 else 128 - result.returncode
     if opts.sync or (opts.sync is None and auto_sync):

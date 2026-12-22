@@ -25,4 +25,4 @@ The enabled example is an opinionated, community-informed music-production setup
 
 See the [option reference](../yabridge.md#option-reference) and [sync and cleanup guide](../yabridge.md#activation-and-cleanup).
 
-After activation, use `yabridge-run general status` to check the prefix and `yabridge-run general --sync "$HOME/Downloads/Setup.exe"` to install and discover plugins. See [running Windows installers](../yabridge.md#run-windows-installers) for MSI, Winetricks and desktop integration.
+After activation, use `yabridge-run general status` to check the prefix and `yabridge-run general --sync "$HOME/Downloads/Setup.exe"` to install and discover plugins. See [running Windows installers](../yabridge.md#run-windows-installers) for MSI, CMD, Winetricks and desktop integration.

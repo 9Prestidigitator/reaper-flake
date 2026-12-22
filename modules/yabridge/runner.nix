@@ -38,7 +38,7 @@ in
       Exec=$out/bin/yabridge-run --desktop %f
       Icon=wine
       Categories=AudioVideo;Audio;
-      MimeType=application/x-ms-dos-executable;application/x-msi;application/vnd.microsoft.portable-executable;
+      MimeType=application/x-bat;application/x-ms-dos-executable;application/x-msi;application/vnd.microsoft.portable-executable;
       EOF
     ''}
   ''
