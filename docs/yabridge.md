@@ -42,11 +42,13 @@ Use these names under either `programs.reaper.yabridge` or `programs.yabridge`. 
 | `wine.package` | `wineWow64Packages.staging`, or `wineWow64Packages.yabridge` for stable | Choose the Wine build used across all prefixes. |
 | `wine.prefix` | `${config.home.homeDirectory}/.wine` | Set the absolute prefix path when no named prefixes are defined. |
 | `wine.initialize` | `false` | Initialize the default prefix if absent or empty. |
+| `wine.winetricks` | `[]` | Install [Winetricks dependencies](#winetricks-dependencies) in the default prefix when no named prefixes are configured. |
 | `managePluginPathsExclusively` | `false` | [Unregister undeclared directories](#exclusive-plugin-directories) during activation, including paths added manually. |
 | `pluginPaths` | [Five standard directories](#first-sync) | Register these directories for each prefix, including paths that do not exist yet. |
 | `prefixes` | `{}` | A nonempty set of named prefixes replaces the single default prefix. |
 | `prefixes.<name>.path` | Required | Set the absolute path for this prefix. |
 | `prefixes.<name>.initialize` | `false` | Initialize this prefix independently of `wine.initialize`. |
+| `prefixes.<name>.winetricks` | `[]` | Install an ordered list of Winetricks verbs in this prefix. |
 | `prefixes.<name>.pluginPaths` | Inherits `pluginPaths` | Replace the inherited list for this prefix. Use `[]` to declare no directories. |
 | `runner.enable` | `true` | Install [yabridge-run](#run-windows-installers) and completions for Bash, Zsh and Fish. |
 | `runner.autoSync` | `false` | Discover and sync plugins after an EXE or MSI exits successfully. |
@@ -175,6 +177,28 @@ programs.reaper.yabridge = {
 The default is `true`. Either way, the bridge, CLI and prefix initialization use `wine.package` directly, so Wine remains a Nix store dependency. Choose the same Wine derivation you use for installing plugins. The standalone option is `programs.yabridge.wine.install`.
 
 Setting `wine.install = false;` leaves prefix initialization, directory registration and sync unchanged. In the [named prefix example](example/yabridge.nix), activation scans existing directories and syncs the registry even if `~/.wine-audio` is absent. To create that prefix automatically, add `prefixes.general.initialize = true;`. To skip automatic wrapper updates and pruning, set `sync.enable = false;`.
+
+## Winetricks dependencies
+
+Declare the dependencies each prefix needs. For example, to install fonts and a Visual C++ runtime in a dedicated audio prefix, use
+
+```nix
+programs.reaper.yabridge = {
+  enable = true;
+  wine.install = false;
+  prefixes.general = {
+    path = "${config.home.homeDirectory}/.wine-audio";
+    initialize = true;
+    winetricks = [ "corefonts" "vcrun2022" ];
+  };
+};
+```
+
+For the single default prefix, use `wine.winetricks = [ "corefonts" ];`. Named prefixes each have their own list. Use individual package or DLL verb names without command-line flags.
+
+Activation uses the configured Wine and supplies Winetricks internally, even with the runner and sync disabled. It checks each prefix’s `winetricks.log` and runs missing verbs in order with `-q` before plugin registration. A missing prefix requires `initialize = true;` or manual initialization. An empty list does nothing. Removing a declaration leaves installed files in place.
+
+Installers may download files, require a graphical session or prompt for a license. A failed command stops activation. The next activation retries verbs absent from the log. The log records installation history and cannot detect damaged files. Home Manager rollbacks leave changes inside the prefix in place.
 
 ## Prefixes and settings
 

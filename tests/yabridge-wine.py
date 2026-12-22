@@ -16,3 +16,11 @@ if tool == "winepath":
     print("Z:" + sys.argv[2])
 if "fail" in sys.argv:
     sys.exit(23)
+if tool == "winetricks":
+    assert (prefix / "system.reg").is_file()
+    assert sys.argv[1] == "-q"
+    if (prefix / "fail-next").exists():
+        (prefix / "fail-next").unlink()
+        sys.exit(23)
+    with (prefix / "winetricks.log").open("a") as log:
+        print(sys.argv[2], file=log)

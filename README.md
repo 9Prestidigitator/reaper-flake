@@ -113,7 +113,7 @@ For a larger configuration covering themes, layouts, menus, actions, preferences
 - SWS and its 16-slot custom color palette.
 - REAPER themes and theme packages, including `.ReaperTheme`/`.ReaperThemeZip` assets, scripts, and fonts. Direct `theme.colorThemes` links currently accept `.ReaperThemeZip` files; packages can provide either format.
 - VST, VST3, CLAP, and LV2 search paths, including Nix-installed plugins.
-- [Windows VST2, VST3, and CLAP plugins through yabridge](docs/yabridge.md) on x86-64 Linux, with shared Wine prefixes, the [`yabridge-run` installer utility](docs/yabridge.md#run-windows-installers) and optional upstream patches.
+- [Windows VST2, VST3, and CLAP plugins through yabridge](docs/yabridge.md) on x86-64 Linux, with shared Wine prefixes, [per-prefix Winetricks dependencies](docs/yabridge.md#winetricks-dependencies), the [`yabridge-run` installer utility](docs/yabridge.md#run-windows-installers) and optional upstream patches.
 - Linux SWELL color themes and the experimental native-Wayland build.
 - Additional runtime libraries for community extensions and plug-ins.
 

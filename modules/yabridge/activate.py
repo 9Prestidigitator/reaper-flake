@@ -27,6 +27,32 @@ def initialize(prefix):
         subprocess.run(["wineserver", "-w"], env=env, check=True, timeout=180)
 
 
+def provision(prefix, verbs):
+    if not verbs:
+        return
+    path = Path(prefix)
+    if not (path / "system.reg").is_file():
+        raise SystemExit(
+            f"Cannot install Winetricks verbs in uninitialized prefix {prefix}. "
+            "Initialize it first or set initialize = true."
+        )
+    env = dict(os.environ, WINEPREFIX=prefix, WINE="wine", WINESERVER="wineserver")
+    # Winetricks list-installed reads this same log. Recheck after each verb
+    # because it may also install a later dependency.
+    log = path / "winetricks.log"
+    for verb in dict.fromkeys(verbs):
+        if log.is_file() and verb in log.read_text().splitlines():
+            continue
+        print(f"Installing Winetricks verb {verb} in {prefix}", flush=True)
+        result = subprocess.run(
+            ["winetricks", "-q", verb], env=env, stdin=subprocess.DEVNULL
+        )
+        if result.returncode:
+            raise SystemExit(
+                f"Winetricks failed to install {verb} in {prefix} (exit {result.returncode})."
+            )
+
+
 def declared_paths(prefix):
     return [Path(prefix["path"]) / path for path in prefix["pluginPaths"]]
 
@@ -41,6 +67,11 @@ def reconcile(spec, selected=None):
     state.parent.mkdir(parents=True, exist_ok=True)
     with state.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if selected is None:
+            for prefix in spec["prefixes"].values():
+                if prefix["initialize"]:
+                    initialize(prefix["path"])
+                provision(prefix["path"], prefix["winetricks"])
         update_registry(spec, state, selected)
 
 
@@ -167,7 +198,4 @@ def update_registry(spec, state, selected):
 
 if __name__ == "__main__":
     spec = json.loads(Path(sys.argv[1]).read_text())
-    for prefix in spec["prefixes"].values():
-        if prefix["initialize"]:
-            initialize(prefix["path"])
     reconcile(spec)

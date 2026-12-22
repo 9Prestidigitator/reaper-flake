@@ -125,11 +125,43 @@
   runner = cfg: builtins.head (runners cfg);
   recordingWine = pkgs.runCommand "recording-wine" {} ''
     mkdir -p "$out/bin"
-    for name in wine wineboot winepath wineserver; do
+    for name in wine wineboot winepath wineserver winetricks; do
       (echo '#!${pkgs.python3}/bin/python3'; cat ${./yabridge-wine.py}) > "$out/bin/$name"
       chmod +x "$out/bin/$name"
     done
   '';
+  provisioned = extra:
+    evaluate [
+      homeModules.reaper
+      {
+        programs.reaper.yabridge =
+          pkgs.lib.recursiveUpdate {
+            enable = true;
+            wine.install = false;
+            wine.package = recordingWine;
+            inherit (standalone.programs.yabridge) package ctlPackage;
+            runner.enable = false;
+            sync.enable = false;
+            pluginPaths = [];
+          }
+          extra;
+      }
+    ];
+  named = provisioned {
+    prefixes.audio = {
+      path = "${home}/Audio Prefix";
+      initialize = true;
+      winetricks = ["corefonts" "gdiplus" "corefonts"];
+    };
+    prefixes.legacy = {
+      path = "${home}/legacy";
+      winetricks = ["vcrun2010" "corefonts"];
+    };
+  };
+  single = provisioned {
+    wine.prefix = "${home}/legacy";
+    wine.winetricks = ["corefonts" "vcrun2022"];
+  };
   recording = evaluate [
     homeModules.reaper
     {
@@ -298,5 +330,19 @@ in
       grep -Fx keep .vst/yabridge/Unrelated.so
       test -L .vst/yabridge/Unrelated.dll
       grep -Fx keep original/Native.so
+      # No implicit prefix creation. Provision even with sync and runner disabled.
+      if ${single.home.activation.yabridge.data} then exit 1; fi
+      test ! -e legacy
+      mkdir legacy
+      touch legacy/system.reg
+      echo vcrun2010 > legacy/winetricks.log
+      ${named.home.activation.yabridge.data}
+      ${named.home.activation.yabridge.data}
+      diff <(printf '%s\n' corefonts gdiplus) "Audio Prefix/winetricks.log"
+      diff <(printf '%s\n' vcrun2010 corefonts) legacy/winetricks.log
+      touch legacy/fail-next
+      if ${single.home.activation.yabridge.data} then exit 1; fi
+      ${single.home.activation.yabridge.data}
+      diff <(printf '%s\n' vcrun2010 corefonts vcrun2022) legacy/winetricks.log
       touch "$out"
     ''

@@ -25,7 +25,9 @@
   option = type: default: description: mkOption {inherit type default description;};
   absolute = types.addCheck types.str (lib.hasPrefix "/");
   paths = types.listOf types.str;
+  winetricksOption = option (types.listOf (types.addCheck (types.strMatching "[A-Za-z0-9][A-Za-z0-9_.+-]*") (verb: lib.toLower verb != "annihilate"))) [] "Winetricks verbs to install in order during activation. Removing a verb leaves it installed.";
   prefixOptions = {
+    winetricks = winetricksOption;
     path = mkOption {
       type = absolute;
       description = "Absolute Wine prefix directory.";
@@ -39,10 +41,11 @@
       default = {
         path = cfg.wine.prefix;
         inherit (cfg) pluginPaths;
-        inherit (cfg.wine) initialize;
+        inherit (cfg.wine) initialize winetricks;
       };
     }
     else cfg.prefixes;
+  provision = lib.any (prefix: prefix.winetricks != []) (builtins.attrValues prefixes);
   spec = pkgs.writeText "yabridge.json" (builtins.toJSON {
     state = "${config.xdg.stateHome}/yabridge/managed.json";
     inherit prefixes;
@@ -79,7 +82,7 @@
   '';
   activation = pkgs.writeShellScript "activate-yabridge" ''
     set -eu
-    export PATH="${lib.makeBinPath [cli cfg.wine.package pkgs.coreutils]}:$PATH"
+    export PATH="${lib.makeBinPath ([cli cfg.wine.package pkgs.coreutils] ++ lib.optional provision pkgs.winetricks)}:$PATH"
     export XDG_CONFIG_HOME=${lib.escapeShellArg config.xdg.configHome}
     exec ${python}/bin/python3 ${./activate.py} ${spec}
   '';
@@ -101,6 +104,7 @@ in {
       ) "Wine build used for the bridge and prefix tools.";
       prefix = option absolute "${config.home.homeDirectory}/.wine" "Default prefix when no named prefixes are configured.";
       initialize = lib.mkEnableOption "initialization of the default prefix";
+      winetricks = winetricksOption;
     };
     prefixes = option (types.attrsOf (types.submodule {options = prefixOptions;})) {} "Named prefixes replacing the default prefix.";
     managePluginPathsExclusively = lib.mkEnableOption "unregistering all plugin directories outside the configured paths during activation, including manually registered directories";
