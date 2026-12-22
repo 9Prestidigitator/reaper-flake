@@ -47,11 +47,55 @@ Use these names under either `programs.reaper.yabridge` or `programs.yabridge`. 
 | `prefixes.<name>.path` | Required | Set the absolute path for this prefix. |
 | `prefixes.<name>.initialize` | `false` | Initialize this prefix independently of `wine.initialize`. |
 | `prefixes.<name>.pluginPaths` | Inherits `pluginPaths` | Replace the inherited list for this prefix. Use `[]` to declare no directories. |
+| `runner.enable` | `true` | Install [yabridge-run](#run-windows-installers) and completions for Bash, Zsh and Fish. |
+| `runner.autoSync` | `false` | Discover and sync plugins after an EXE or MSI exits successfully. |
+| `runner.winetricks.enable` | `false` | Make Winetricks available through the runner. |
+| `runner.desktop.enable` | `false` | Install a graphical prefix picker and an Open With entry for local EXE and MSI files. |
 | `sync.enable` | `true` | Sync all registered directories during Home Manager activation. |
 | `sync.force` | `false` | Recreate unchanged wrappers during automatic sync. |
 | `sync.prune` | `false` | Remove orphaned wrappers during automatic sync. |
 | `settings` | `{}` | Map plugin patterns to [TOML settings](#prefixes-and-settings) shared across plugin formats. |
 | `settingsOrder` | `[]` | List patterns to match first. Remaining rules sort alphabetically with `*` last. |
+
+## Run Windows installers
+
+After activation, use `yabridge-run list` to see the configured names and paths. The runner calls the selected `wine.package` even with `wine.install = false`. It sets `WINEPREFIX` only for the selected command. With no named prefixes, use `default` for `wine.prefix`.
+
+For example, the [optional module](example/yabridge.nix) calls its prefix `general`. Check its status and initialize it if necessary. The CLI refuses to run installers in an uninitialized prefix. Explicit `init` works even when automatic initialization is disabled. It preserves existing prefixes and refuses to initialize a nonempty directory without a Wine registry.
+
+```sh
+yabridge-run list
+yabridge-run general status
+yabridge-run general init
+yabridge-run general --sync "$HOME/Downloads/Plugin Setup.exe"
+yabridge-run general --sync "$HOME/Downloads/Plugin Suite.msi" /quiet
+```
+
+Place `--sync` or `--no-sync` **before** the filename. Arguments after the filename go directly to the program. The runner opens EXEs with Wine and converts MSI paths to Windows paths for `msiexec /i`. Only run installers you trust. Wine prefixes do not sandbox Windows software.
+
+With `--sync`, a successful exit triggers discovery of newly created plugin directories for the selected prefix, then `yabridgectl sync --no-verify` across the shared registry. Runner sync never unregisters paths, forces updates or prunes wrappers. It works independently of the [activation sync options](#activation-and-cleanup). If a launcher exits before its child installer finishes, run `yabridge-run general sync` after installation. Rescan in your DAW to see new plugins.
+
+| Command after `yabridge-run general` | Action |
+| --- | --- |
+| `status` | Show the prefix, Wine executable, initialization state and configured directories. |
+| `init` | Initialize a missing or empty prefix. |
+| `sync` | Discover plugin directories and sync without running an installer. |
+| `winecfg`, `regedit`, `explorer` | Open Wine configuration, Registry Editor or Explorer. |
+| `winetricks` | Run the optional Winetricks utility with any additional arguments. |
+| `shell` | Start your shell with this prefix and Wine tools on the path. Use `exit` to leave. |
+| `stop` | Stop the Wine server for this prefix. Save work first because this terminates all Wine processes in the prefix, including running plugins. |
+
+Enable optional features in either module namespace.
+
+```nix
+programs.reaper.yabridge.runner = {
+  autoSync = true;
+  winetricks.enable = true;
+  desktop.enable = true;
+};
+```
+
+`autoSync` applies to every successful EXE or MSI invocation. Use `--no-sync` to skip one. For a utility such as Winetricks, use `--sync` explicitly if needed. The desktop option adds **Run Windows Installer with yabridge** to the application menu and file manager's Open With choices. Select a file and prefix, then confirm initialization if needed. The desktop launcher uses the same automatic sync setting.
 
 ## First sync
 
@@ -163,7 +207,7 @@ For one prefix use `wine.prefix = "${config.home.homeDirectory}/.wine-audio";` a
 }
 ```
 
-Initialization defaults to off. When enabled, activation uses `wineboot -i` for an absent or empty prefix, suppressing Mono and Gecko installers for that invocation. Existing prefixes with `system.reg` are left alone. Initialization may need a graphical session. Install plugins and any runtime dependencies separately. Use `WINEPREFIX="$HOME/.wine-audio" wine setup.exe` for a specific installer. Avoid exporting `WINEPREFIX` globally because yabridge detects each plugin's prefix from its location.
+Initialization defaults to off. When enabled, activation uses `wineboot -i` for an absent or empty prefix, suppressing Mono and Gecko installers for that invocation. Existing prefixes with `system.reg` are left alone. Initialization may need a graphical session. Install plugins and any runtime dependencies separately. Use `yabridge-run general setup.exe` for the named prefix above. Avoid exporting `WINEPREFIX` globally because yabridge detects each plugin's prefix from its location.
 
 Nonempty `settings` creates a `yabridge.toml` in each wrapper directory. Move any existing files aside before enabling this. The [first matching rule wins](https://github.com/robbert-vdh/yabridge/blob/master/README.md#configuration). Patterns listed in `settingsOrder` come first, followed by remaining patterns alphabetically with `*` last. An empty settings set leaves these files unmanaged.
 

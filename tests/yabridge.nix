@@ -58,13 +58,42 @@
     {
       programs.yabridge = {
         enable = true;
+        runner.enable = false;
         pluginPaths = [];
         sync.prune = true;
       };
     }
   ];
+  runners = cfg: builtins.filter (pkg: (pkg.name or "") == "yabridge-run") cfg.home.packages;
+  runner = cfg: builtins.head (runners cfg);
+  recordingWine = pkgs.runCommand "recording-wine" {} ''
+    mkdir -p "$out/bin"
+    for name in wine wineboot winepath wineserver; do
+      (echo '#!${pkgs.python3}/bin/python3'; cat ${./yabridge-wine.py}) > "$out/bin/$name"
+      chmod +x "$out/bin/$name"
+    done
+  '';
+  recording = evaluate [
+    homeModules.reaper
+    {
+      programs.reaper.yabridge = {
+        enable = true;
+        wine.install = false;
+        wine.package = recordingWine;
+        inherit (standalone.programs.yabridge) package ctlPackage;
+        runner.autoSync = true;
+        sync.enable = false;
+        prefixes.first = {
+          path = "${home}/Prefix One";
+          pluginPaths = ["New Plugins"];
+        };
+        prefixes.second.path = "${home}/other";
+      };
+    }
+  ];
   disabled = evaluate [homeModules.yabridge {}];
 in
+  assert runners disabled == [] && runners changed == [];
   assert !(disabled.home.activation ? yabridge);
   assert standalone.programs.yabridge.package == inputs.self.packages.x86_64-linux.yabridge-git;
   assert integrated.programs.yabridge.enable;
@@ -77,6 +106,9 @@ in
     pkgs.runCommand "yabridge-integration" {nativeBuildInputs = [pkgs.python3];} ''
       export HOME=${home} XDG_CONFIG_HOME=${home}/.config
       export VST_PATH=/nix/store/unwritable LXVST_PATH=/nix/store/unwritable CLAP_PATH=/nix/store/unwritable VST3_PATH=/nix/store/unwritable
+      mkdir -p "$HOME"
+      ${runner standalone}/bin/yabridge-run list | grep -F "$HOME/.wine"
+      python3 ${./yabridge-runner.py} ${runner recording}/bin/yabridge-run
       vst="$HOME/wine/drive_c/Program Files/VstPlugins"
       mkdir -p "$vst" "$HOME/other/Audio" "$HOME/manual"
       cd "$HOME"
@@ -93,6 +125,9 @@ in
       ctl=${integrated.programs.yabridge.ctlPackage}/bin/yabridgectl
       "$ctl" add "$HOME/manual"
       run() { "$@"; }
+      ${runner integrated}/bin/yabridge-run first sync
+      test -f .vst/yabridge/Test.so
+      test ! -f .clap/yabridge/Third.clap
       ${integrated.home.activation.yabridge.data}
       ${integrated.home.activation.yabridge.data}
       "$ctl" list

@@ -35,26 +35,29 @@
   };
   prefixes =
     if cfg.prefixes == {}
-    then [
-      {
+    then {
+      default = {
         path = cfg.wine.prefix;
         inherit (cfg) pluginPaths;
         inherit (cfg.wine) initialize;
-      }
-    ]
-    else lib.attrValues cfg.prefixes;
-  spec = pkgs.writeText "yabridge-activation.json" (builtins.toJSON {
+      };
+    }
+    else cfg.prefixes;
+  spec = pkgs.writeText "yabridge.json" (builtins.toJSON {
     state = "${config.xdg.stateHome}/yabridge/managed.json";
-    initialize = map (p: p.path) (builtins.filter (p: p.initialize) prefixes);
-    paths = lib.concatMap (p:
-      map (d:
-        if lib.hasPrefix "/" d
-        then d
-        else "${p.path}/${d}")
-      p.pluginPaths)
-    prefixes;
+    inherit prefixes;
+    configHome = config.xdg.configHome;
+    desktop = cfg.runner.desktop.enable;
     inherit (cfg) sync;
+    inherit (cfg.runner) autoSync;
+    winetricks = cfg.runner.winetricks.enable;
   });
+  runner = pkgs.callPackage ./runner.nix {
+    inherit cli spec;
+    wine = cfg.wine.package;
+    withWinetricks = cfg.runner.winetricks.enable;
+    withDesktop = cfg.runner.desktop.enable;
+  };
   toml = pkgs.formats.toml {};
   patterns = builtins.attrNames cfg.settings;
   order = lib.unique (cfg.settingsOrder ++ (lib.remove "*" patterns) ++ lib.optional (cfg.settings ? "*") "*");
@@ -93,6 +96,12 @@ in {
     };
     prefixes = option (types.attrsOf (types.submodule {options = prefixOptions;})) {} "Named prefixes replacing the default prefix.";
     pluginPaths = option paths ["drive_c/Program Files/VstPlugins" "drive_c/Program Files/Steinberg/VstPlugins" "drive_c/Program Files/Common Files/VST2" "drive_c/Program Files/Common Files/VST3" "drive_c/Program Files/Common Files/CLAP"] "Default plugin directories, absolute or relative to each prefix.";
+    runner = {
+      enable = option types.bool true "Install yabridge-run and shell completions.";
+      autoSync = lib.mkEnableOption "syncing after successful EXE and MSI runs";
+      winetricks.enable = lib.mkEnableOption "Winetricks inside yabridge-run";
+      desktop.enable = lib.mkEnableOption "a graphical prefix picker and installer desktop entry";
+    };
     sync = {
       enable = option types.bool true "Sync registered plugins during activation.";
       force = lib.mkEnableOption "rewriting unchanged wrappers";
@@ -112,7 +121,7 @@ in {
         message = "yabridge.settingsOrder contains an unknown pattern.";
       }
     ];
-    home.packages = [cfg.package cli] ++ lib.optional cfg.wine.install cfg.wine.package;
+    home.packages = [cfg.package cli] ++ lib.optional cfg.wine.install cfg.wine.package ++ lib.optional cfg.runner.enable runner;
     home.file = lib.mkIf (cfg.settings != {}) (lib.genAttrs (map (dir: "${dir}/yabridge/yabridge.toml") [".vst" ".vst3" ".clap"]) (_: {source = settingsFile;}));
     home.activation.yabridge = lib.hm.dag.entryAfter ["writeBoundary" "linkGeneration"] ''
       run ${activation}
