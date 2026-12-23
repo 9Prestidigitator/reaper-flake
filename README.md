@@ -116,7 +116,7 @@ For a larger configuration covering themes, layouts, menus, actions, preferences
 - Linux SWELL color themes and the experimental native-Wayland build.
 - Additional runtime libraries for community extensions and plug-ins.
 
-For Windows VST2, VST3, and CLAP plugins on x86-64 Linux, I recommend [yabridge-flake](https://github.com/9Prestidigitator/yabridge-flake). Its standalone Home Manager module manages Wine prefixes and plugin wrappers. REAPER’s default search paths already include the wrapper directories.
+For Windows VST2, VST3, and CLAP plugins on x86-64 Linux, there's [yabridge-flake](https://github.com/9Prestidigitator/yabridge-flake). It's standalone Home Manager module manages yabridge Wine prefixes and configuration.
 
 The option names generally follow the labels in REAPER’s Preferences window. Enumerations and shared constants are provided by the module’s library arguments, for example `reaperActions`, `reaperMenus`, `reaperAppearance`, and `reaperWindows`.
 
