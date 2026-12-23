@@ -196,8 +196,6 @@
 
       flake.homeManagerModules = inputs.self.homeModules;
       flake.homeModules.default = inputs.self.homeModules.reaper;
-      # Optional compatibility aliases and plugin paths. The caller supplies programs.yabridge.
-      flake.homeModules.yabridge = ./modules/yabridge/reaper.nix;
       flake.homeModules.reaper = {
         imports = [./modules];
         _module.args.reaimguiWaylandSource = inputs.reaimgui-wayland;

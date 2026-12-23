@@ -7,15 +7,13 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Optional Windows plugins. Uncomment this input and the three imports below.
-    # yabridge-flake.url = "github:9Prestidigitator/yabridge-flake";
     reaper-flake = {
       url = "github:9Prestidigitator/reaper-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = inputs @ {
+  outputs = {
     home-manager,
     nixpkgs,
     reaper-flake,
@@ -35,10 +33,6 @@
         ./layout.nix
         ./menus.nix
         ./preferences.nix
-        # Optional. Review the shared registry and pruning settings before enabling.
-        # inputs.yabridge-flake.homeModules.default
-        # reaper-flake.homeModules.yabridge
-        # ./yabridge.nix
         {
           programs.reaper = {
             enable = true;
