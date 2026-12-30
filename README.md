@@ -112,7 +112,7 @@ For a larger configuration covering themes, layouts, menus, actions, preferences
 - ReaPack repositories, synchronization settings, and individual packages.
 - SWS and its 16-slot custom color palette.
 - REAPER themes and theme packages, including `.ReaperTheme`/`.ReaperThemeZip` assets, scripts, and fonts. Direct `theme.colorThemes` links currently accept `.ReaperThemeZip` files; packages can provide either format.
-- VST, VST3, CLAP, and LV2 search paths, including Nix-installed plugins.
+- [Plug-ins preferences](#plug-ins-preferences), including FX windows, compatibility, VST, LV2/CLAP, ARA, ReaScript, Extensions, and ReaImGui.
 - Linux SWELL color themes and the experimental native-Wayland build.
 - Additional runtime libraries for community extensions and plug-ins.
 
@@ -130,7 +130,7 @@ nix run github:9Prestidigitator/reaper-flake#reaper2nix -- ~/.config/REAPER
 
 REAPER stores both durable configuration and mutable application state in its resource files. For that reason, `reaper2nix` is intentionally schema-driven: it emits only settings represented by public Nix options and semantic adapters. It does not convert every INI key, and it skips files for which the schema has no definition. Close REAPER before importing if you want its latest in-memory GUI changes to be written to disk first.
 
-The semantic importers include actions and key bindings from `reaper-kb.ini`, envelope color overrides from `reaper-env-colors.ini`, menus and toolbars from `reaper-menu.ini`, mouse modifiers from `reaper-mouse.ini`, layout, and ReaPack repositories and installed packages. Menu imports preserve nested submenus, separators, disabled labels, toolbar icons, text-icon modes, and toolbar flags.
+The semantic importers include extension loading preferences from `reaper-extensions.ini`, actions and key bindings from `reaper-kb.ini`, envelope color overrides from `reaper-env-colors.ini`, menus and toolbars from `reaper-menu.ini`, mouse modifiers from `reaper-mouse.ini`, layout, and ReaPack repositories and installed packages. Menu imports preserve nested submenus, separators, disabled labels, toolbar icons, text-icon modes, and toolbar flags.
 
 Generated output retains proper Nix nesting. To inspect only one option or subtree, pass its complete public path:
 
@@ -146,6 +146,25 @@ nix run .#reaper2nix -- --options programs.reaper.preferences ~/.config/REAPER
 - `--schema PATH` uses an explicitly supplied schema instead of the bundled or activated schema.
 
 The importer reads ReaPack repositories and preferences from `reapack.ini`. The patched ReaPack extension separately exports its installed-package registry into a versioned snapshot that `reaper2nix` can read without accessing ReaPack's SQLite database directly. Start REAPER once with the patched extension installed before importing ReaPack package state. See [docs/reapack.md](docs/reapack.md) for snapshot and version behavior, and [docs/internal.md](docs/internal.md) for schema and adapter details.
+
+## Plug-ins preferences
+
+Use `programs.reaper.preferences.plugIns` for the Plug-ins tree. The [option reference](docs/preferences.md) lists each setting, and the [example configuration](docs/example/preferences.nix) shows how to combine them.
+
+```nix
+programs.reaper.preferences.plugIns = {
+  compatibility.preZeroOutputBuffers = true;
+  vst.knobMode = "relative";
+  lv2.appendMaintainerName = false;
+  ara.poolEdits = true;
+  reascript.ideWatchIntervalMs = 500;
+  reaimgui.dockWithShift = true;
+};
+```
+
+VST, LV2 and CLAP search paths include Nix profiles and user directories by default. Each format has its own `searchPaths`, `enableNixPaths`, `enableUserPaths` and `mutable` options. Other controls can be left unset to preserve existing settings.
+
+Install extensions with `programs.reaper.extensions`. To control loading by filename, set e.g. `programs.reaper.preferences.plugIns.extensions.enabled."reaper_imgui-x86_64.so" = true;`. Use the exact filename shown in Preferences. Restart REAPER after changing extension loading or ARA support. The ReaImGui page appears when the extension is loaded. The renderer and hardware blitting options target its GDK backend.
 
 ## Native ReaScript extensions
 

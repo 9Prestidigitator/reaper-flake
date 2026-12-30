@@ -15,6 +15,19 @@ in {
     )
     (profileLibDirectories username);
 
+  knobMode = {
+    default = 0;
+    circular = 65536;
+    relative = 131072;
+    linear = 196608;
+  };
+  parameterAutomationNotifications = {
+    ignoreWhenClosed = 0;
+    ignoreOutsideUiThread = 2097152;
+    ignoreAll = 4194304;
+    processAll = 6291456;
+  };
+
   chainPositioning = {
     cascade = 0;
     automatic = 1024;

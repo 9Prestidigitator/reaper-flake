@@ -1217,6 +1217,21 @@ def main() -> int:
                 semantically_consumed.update(
                     (file_name, section, key) for section, key in consumed
                 )
+            elif adapter == "reaper-extensions":
+                current_ini = inis.get(file_name)
+                section = "reaper_extensions_disable"
+                if current_ini is None or not current_ini.has_section(section):
+                    continue
+                enabled = {}
+                for filename, disabled in current_ini.items(section):
+                    if disabled in ("0", "1"):
+                        enabled[filename] = disabled == "0"
+                        semantically_consumed.add((file_name, section, filename))
+                if enabled:
+                    merge_tree(
+                        semantic_collections,
+                        {"preferences": {"plugIns": {"extensions": {"enabled": enabled}}}},
+                    )
             elif adapter == "reaper-mouse":
                 current_ini = inis.get(file_name)
                 if current_ini is None:

@@ -17,6 +17,8 @@ in {
     ./lv2Clap.nix
     ./ara.nix
     ./ReaScript.nix
+    ./extensions.nix
+    ./reaimgui.nix
   ];
 
   options.programs.reaper.preferences.plugIns = {
@@ -109,6 +111,13 @@ in {
       example = 30;
       description = "Maximum number of FX in the recently used list.";
     };
+  };
+
+  # Seed absent keys so managing one control preserves its factory siblings.
+  config.programs.reaper.ini.bitfieldDefaults.reaper = {
+    fxresize = 3;
+    fxfloat_focus = 1;
+    vstfullstate = 17221;
   };
 
   config.programs.reaper.ini.contributions =

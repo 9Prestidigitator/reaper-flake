@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  reaBool,
   reaperLib,
   reaperPlugins,
   ...
@@ -13,7 +14,7 @@
     types
     unique
     ;
-  inherit (reaperLib) reaperPreference;
+  inherit (reaperLib) reaperBitfield reaperPreference;
 
   cfg = config.programs.reaper.preferences.plugIns;
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
@@ -68,6 +69,11 @@
 in {
   options.programs.reaper.preferences.plugIns = {
     lv2 = {
+      appendMono = reaBool "Append (Mono) for plug-ins with single input/output.";
+      appendChannelCount = reaBool "Append (Xch) for plug-ins with non-stereo I/O.";
+      appendMidi = reaBool "Append (MIDI) for plug-ins with no audio I/O.";
+      appendMaintainerName = reaBool "Append the maintainer name to LV2 plug-in names.";
+
       searchPaths = mkOption {
         type = types.listOf types.str;
         default = [];
@@ -152,24 +158,57 @@ in {
     };
   };
 
-  config.programs.reaper.ini.contributions = reaperPreference.contributions [
-    {
-      path = "preferences.plugIns.clap.searchPaths";
-      value = clapSearchPaths;
-      configured = true;
-      mutable = cfg.clap.mutable;
-      section = "reaper";
-      key = clapPathKey;
-      codec = "list";
-    }
-    {
-      path = "preferences.plugIns.lv2.searchPaths";
-      value = lv2SearchPaths;
-      configured = true;
-      mutable = cfg.lv2.mutable;
-      section = "reaper";
-      key = lv2PathKey;
-      codec = "list";
-    }
-  ];
+  config.programs.reaper.ini.contributions =
+    reaperPreference.contributions [
+      {
+        path = "preferences.plugIns.clap.searchPaths";
+        value = clapSearchPaths;
+        configured = true;
+        mutable = cfg.clap.mutable;
+        section = "reaper";
+        key = clapPathKey;
+        codec = "list";
+      }
+      {
+        path = "preferences.plugIns.lv2.searchPaths";
+        value = lv2SearchPaths;
+        configured = true;
+        mutable = cfg.lv2.mutable;
+        section = "reaper";
+        key = lv2PathKey;
+        codec = "list";
+      }
+    ]
+    ++ map (entry: entry // {section = "reaper";}) (reaperBitfield.contributions {
+      lv2_opts = [
+        {
+          optionPath = "preferences.plugIns.lv2.appendMono";
+          gui = "Append (Mono) for plug-ins with single input/output";
+          option = cfg.lv2.appendMono;
+          bit = 1;
+          inverted = true;
+        }
+        {
+          optionPath = "preferences.plugIns.lv2.appendChannelCount";
+          gui = "Append (Xch) for plug-ins with non-stereo I/O";
+          option = cfg.lv2.appendChannelCount;
+          bit = 2;
+          inverted = true;
+        }
+        {
+          optionPath = "preferences.plugIns.lv2.appendMidi";
+          gui = "Append (MIDI) for plug-ins with no audio I/O";
+          option = cfg.lv2.appendMidi;
+          bit = 8;
+          inverted = true;
+        }
+        {
+          optionPath = "preferences.plugIns.lv2.appendMaintainerName";
+          gui = "Append the maintainer name to LV2 plug-in names";
+          option = cfg.lv2.appendMaintainerName;
+          bit = 4;
+          inverted = true;
+        }
+      ];
+    });
 }

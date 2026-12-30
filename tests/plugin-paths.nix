@@ -179,6 +179,34 @@
       };
     }).config.programs.reaper.ini.sections.reaper;
 
+  pluginPages =
+    (evaluate {
+      programs.reaper.preferences.plugIns = {
+        compatibility.preZeroOutputBuffers = false;
+        compatibility.automationRateMs = 1.5;
+        vst.scanOnStartup = false;
+        vst.knobMode = "relative";
+        vst.parameterAutomationNotifications = "processAll";
+        vst.bypassAudioWhileOpeningConfig = true;
+        lv2.appendMidi = false;
+        lv2.appendMaintainerName = true;
+        ara.poolEdits = false;
+        reascript = {
+          python.enable = false;
+          clearConsoleOnEmptyMessage = false;
+          doNotAutoOpenConsole = true;
+          ideWatchIntervalMs = 1500;
+          luaTimeoutSeconds = 2.5;
+          maximumAutocompleteSuggestions = 25;
+        };
+        extensions.enabled."reaper_imgui-x86_64.so" = true;
+        extensions.enabled."other.so" = false;
+        reaimgui.restoreWindowSettings = false;
+        reaimgui.enableWindowSplitting = true;
+        reaimgui.dockWithShift = true;
+      };
+    }).config.programs.reaper.ini;
+
   pluginUi =
     (evaluate {
       programs.reaper.preferences.plugIns = {
@@ -227,6 +255,40 @@ in
   # Unset UI preferences must not overwrite REAPER's defaults.
   assert !(defaults ? fxresize);
   assert (evaluate {}).config.programs.reaper.ini.bitfields == {};
+  assert pluginPages.bitfields.reaper.vstfullstate
+  == {
+    mask = 6488580;
+    value = 6422528;
+  };
+  assert pluginPages.bitfields.reaper.vst_scan
+  == {
+    mask = 2;
+    value = 2;
+  };
+  assert pluginPages.bitfields.reaper.lv2_opts
+  == {
+    mask = 12;
+    value = 8;
+  };
+  assert pluginPages.bitfields.reaper.ara
+  == {
+    mask = 2;
+    value = 2;
+  };
+  assert pluginPages.bitfields.reaper.reascript
+  == {
+    mask = 19;
+    value = 18;
+  };
+  assert pluginPages.sections.reaper.fxenvinterp == 1.5;
+  assert pluginPages.sections.reaper.reascriptwatchms == 1500;
+  assert pluginPages.sections.reaimgui.nosavedsettings == 1;
+  assert pluginPages.sections.reaimgui.dockingnosplit == 0;
+  assert pluginPages.files."reaper-extensions.ini".reaper_extensions_disable
+  == {
+    "reaper_imgui-x86_64.so" = 0;
+    "other.so" = 1;
+  };
   assert pluginUi.bitfields.reaper.fxresize
   == {
     mask = 3;

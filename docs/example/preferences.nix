@@ -558,8 +558,25 @@
       takeFxTailLength = 2000;
     };
 
-    # Lua is built into REAPER; Python support enables the other major
-    # ReaScript ecosystem without hard-coding user-specific plug-in paths.
-    plugIns.reascript.python.enable = true;
+    plugIns = {
+      automaticallyResizeFxWindow.up = true;
+      compatibility.reduceDenormalization = true;
+      vst = {
+        scanOnStartup = true;
+        knobMode = "relative";
+        parameterAutomationNotifications = "ignoreWhenClosed";
+      };
+      lv2.appendMidi = true;
+      clap.enableNixPaths = true;
+      ara.poolEdits = true;
+      reascript = {
+        python.enable = true;
+        clearConsoleBeforeRunning = true;
+        ideWatchIntervalMs = 500;
+      };
+      # Match the installed filename on the Extensions page.
+      # extensions.enabled."reaper_imgui-x86_64.so" = true;
+      reaimgui.dockWithShift = true;
+    };
   };
 }

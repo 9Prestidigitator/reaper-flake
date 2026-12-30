@@ -8124,6 +8124,52 @@ _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/media](file:///home/max/Projects/reaper-flake/modules/preferences/media)
 
+## programs\.reaper\.preferences\.plugIns\.ara\.enable
+
+Enable ARA for supported plug-ins after restarting REAPER\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ara\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ara.nix)
+
+## programs\.reaper\.preferences\.plugIns\.ara\.poolEdits
+
+Pool ARA edits for copies of the same source media by default\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ara\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ara.nix)
+
 ## programs\.reaper\.preferences\.plugIns\.autoDockNewFxChainWindows
 
 Auto-dock new FX chain windows\.
@@ -8264,7 +8310,8 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.plugIns\.automaticallyForegroundFloatingWindowIfOpenWhenSelectingFx
 
-Automatically foreground floating window, if open, when selecting FX in the FX chain\.
+Automatically foreground floating window, if open, when selecting FX in
+the FX chain\.
 
 _Type:_
 null or boolean
@@ -8416,6 +8463,92 @@ _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap.nix)
 
+## programs\.reaper\.preferences\.plugIns\.compatibility\.automationRateMs
+
+Automation interpolation interval in milliseconds (0 for once per buffer block)\.
+
+_Type:_
+null or signed integer or floating point number
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility.nix)
+
+## programs\.reaper\.preferences\.plugIns\.compatibility\.disableSavingFullPluginState
+
+Disable saving full plug-in state (may prevent exact project recall)\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility.nix)
+
+## programs\.reaper\.preferences\.plugIns\.compatibility\.preZeroOutputBuffers
+
+Pre-zero plug-in output buffers\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility.nix)
+
+## programs\.reaper\.preferences\.plugIns\.compatibility\.reduceDenormalization
+
+Reduce denormalization from plug-ins\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/Compatibility.nix)
+
 ## programs\.reaper\.preferences\.plugIns\.doNotCreateUndoPointsWhenClosingFxWindows
 
 Do not create undo points when closing FX windows\.
@@ -8438,6 +8571,34 @@ true
 _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/plugins](file:///home/max/Projects/reaper-flake/modules/preferences/plugins)
+
+## programs\.reaper\.preferences\.plugIns\.extensions\.enabled
+
+Whether REAPER loads each extension, keyed by the filename shown on
+the Extensions page\. Changes take effect on restart\. Unlisted files
+retain their settings\. Install extensions separately with
+`programs.reaper.extensions`\.
+
+_Type:_
+attribute set of boolean
+
+_Default:_
+
+```nix
+{ }
+```
+
+_Example:_
+
+```nix
+{
+  "reaper_imgui-x86_64.so" = true;
+}
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/extensions\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/extensions.nix)
 
 ## programs\.reaper\.preferences\.plugIns\.floatingFxPositioning
 
@@ -8511,6 +8672,98 @@ _Type:_
 boolean
 
 _Default:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap.nix)
+
+## programs\.reaper\.preferences\.plugIns\.lv2\.appendChannelCount
+
+Append (Xch) for plug-ins with non-stereo I/O\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap.nix)
+
+## programs\.reaper\.preferences\.plugIns\.lv2\.appendMaintainerName
+
+Append the maintainer name to LV2 plug-in names\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap.nix)
+
+## programs\.reaper\.preferences\.plugIns\.lv2\.appendMidi
+
+Append (MIDI) for plug-ins with no audio I/O\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/lv2Clap.nix)
+
+## programs\.reaper\.preferences\.plugIns\.lv2\.appendMono
+
+Append (Mono) for plug-ins with single input/output\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
 
 ```nix
 true
@@ -8733,7 +8986,8 @@ _Declared by:_
 
 ## programs\.reaper\.preferences\.plugIns\.onlyShowFxMatchingFilterString
 
-Filter expression limiting the FX shown in the browser\. An empty string clears the filter\.
+Filter expression limiting the FX shown in the browser\. An empty string
+clears the filter\.
 
 _Type:_
 null or string
@@ -8800,6 +9054,436 @@ _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/plugins](file:///home/max/Projects/reaper-flake/modules/preferences/plugins)
 
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.enableDocking
+
+Enable docking by default\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.enableKeyboardNavigation
+
+Enable keyboard navigation by default\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.enableWindowSplitting
+
+Enable window splitting when docking\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.alwaysCaptureKeyboardShortcuts
+
+Always capture keyboard shortcuts from the global scope\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.alwaysShowNavigationCursor
+
+Always show the navigation cursor\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.disableHardwareBlitting
+
+Disable hardware blitting on the GDK backend\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.dockWithShift
+
+Dock only while holding Shift\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.graphicsRenderer
+
+GDK graphics renderer identifier (opengl3 on Linux)\.
+
+_Type:_
+null or (optionally newline-terminated) single-line string
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.moveMouseWhenNavigating
+
+Teleport the mouse cursor when navigating\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.restoreWindowSettings
+
+Restore window position, size, dock state and table settings\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reaimgui\.transparentDocking
+
+Make windows transparent when docking\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/reaimgui.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.clearConsoleBeforeRunning
+
+Clear the console before running any ReaScript\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.clearConsoleOnEmptyMessage
+
+Clear the ReaScript console on an empty ShowConsoleMsg call\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.doNotAutoOpenConsole
+
+Do not automatically open the ReaScript console\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.doubleClickJumpsToDefinition
+
+Jump to the function definition on double-click\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.ideColors
+
+Space-separated IDE color values from the ide_colors entry in reaper\.ini\.
+
+_Type:_
+null or (optionally newline-terminated) single-line string
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.ideWatchIntervalMs
+
+IDE watch window update interval in milliseconds (the dialog displays seconds)\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.luaTimeoutSeconds
+
+Timeout limit for Lua ReaScripts in seconds\.
+
+_Type:_
+null or signed integer or floating point number
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.maximumAutocompleteSuggestions
+
+Maximum visible autocomplete suggestions\.
+
+_Type:_
+null or (unsigned integer, meaning >=0)
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.outputErrorsWhenIdeOpen
+
+Output errors to the console when the IDE is open\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
 ## programs\.reaper\.preferences\.plugIns\.reascript\.python\.enable
 
 Whether to enable Python support in REAPER\.
@@ -8826,7 +9510,7 @@ _Declared by:_
 ## programs\.reaper\.preferences\.plugIns\.reascript\.python\.package
 
 Python package made available to REAPER for Python ReaScripts when
-using the module’s default `programs.reaper.package` (BROKEN)\.
+using the module’s default `programs.reaper.package`\.
 
 _Type:_
 package
@@ -8835,6 +9519,40 @@ _Default:_
 
 ```nix
 pkgs.python3
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.python\.libraryDirectory
+
+Custom Python library directory\. When Python is enabled, this defaults to the package’s lib directory\.
+
+_Type:_
+null or (optionally newline-terminated) single-line string
+
+_Default:_
+
+```nix
+null
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/ReaScript.nix)
+
+## programs\.reaper\.preferences\.plugIns\.reascript\.python\.libraryName
+
+Python shared library filename\. When Python is enabled, this defaults to the library from the selected package\.
+
+_Type:_
+null or (optionally newline-terminated) single-line string
+
+_Default:_
+
+```nix
+null
 ```
 
 _Declared by:_
@@ -9016,6 +9734,167 @@ _Declared by:_
 
 - [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
 
+## programs\.reaper\.preferences\.plugIns\.vst\.allowCompleteUnload
+
+Allow complete unload of VST plug-ins\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.bypassAudioWhileOpeningConfig
+
+Bypass audio while opening the plug-in configuration window\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.defaultToGenericUi
+
+Default VST to the generic UI\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.doNotFlushSynthesizers
+
+Do not flush synthesizer plug-ins on stop/reset\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.doNotSendNoteOffsOrPitchReset
+
+Do not send note-offs or pitch reset messages on stop/reset\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.informPluginsOfOfflineRendering
+
+Inform plug-ins of offline rendering state\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.knobMode
+
+VST knob mode\.
+
+_Type:_
+null or one of “circular”, “default”, “linear”, “relative”
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"default"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
 ## programs\.reaper\.preferences\.plugIns\.vst\.mutable
 
 Whether to merge the computed search paths with the existing on-disk
@@ -9028,6 +9907,52 @@ _Type:_
 boolean
 
 _Default:_
+
+```nix
+true
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.parameterAutomationNotifications
+
+Handling of parameter automation notifications\.
+
+_Type:_
+null or one of “ignoreAll”, “ignoreOutsideUiThread”, “ignoreWhenClosed”, “processAll”
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+"ignoreWhenClosed"
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.scanOnStartup
+
+Scan new or updated VST plug-ins on startup\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
 
 ```nix
 true
@@ -9061,6 +9986,29 @@ _Example:_
   "~/Documents/vsts"
   "~/Downloads/vst3"
 ]
+```
+
+_Declared by:_
+
+- [/home/max/Projects/reaper-flake/modules/preferences/plugins/vst\.nix](file:///home/max/Projects/reaper-flake/modules/preferences/plugins/vst.nix)
+
+## programs\.reaper\.preferences\.plugIns\.vst\.uad1SynchronousMode
+
+Use UAD-1 synchronous mode (requires disabling anticipative FX processing)\.
+
+_Type:_
+null or boolean
+
+_Default:_
+
+```nix
+null
+```
+
+_Example:_
+
+```nix
+true
 ```
 
 _Declared by:_

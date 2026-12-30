@@ -28,6 +28,7 @@ class StaticSchemaTests(unittest.TestCase):
                 "reaper-env-colors.ini",
                 "reaper-menu.ini",
                 "reaper-mouse.ini",
+                "reaper-extensions.ini",
             },
         )
         self.assertEqual(
@@ -510,6 +511,44 @@ class StaticSchemaTests(unittest.TestCase):
 
         self.assertEqual(expected - managed, set())
         self.assertNotIn("preferences.controlOscWeb.controlSurfaces", managed)
+
+    def test_plugin_pages_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "reaper.ini").write_text(
+                "[REAPER]\nvstfullstate=6439233\nvst_scan=2\nfxenvinterp=1.5\n"
+                "lv2_opts=8\nara=2\nreascript=19\nreascriptwatchms=1500\n"
+                "pythonlibdll64=libpython3.13.so\n"
+                "[reaimgui]\nnosavedsettings=1\ndockingnosplit=0\n"
+            )
+            (root / "reaper-extensions.ini").write_text(
+                "[reaper_extensions_disable]\nreaper_Example.so=0\nother.so=1\n"
+            )
+            output = subprocess.check_output(
+                [
+                    sys.executable, os.environ["REAPER2NIX_SCRIPT"], directory,
+                    "--schema", SCHEMA_PATH, "--options", "programs.reaper.preferences.plugIns",
+                ],
+                text=True,
+            )
+        for setting in [
+            "preZeroOutputBuffers = false;",
+            "automationRateMs = 1.5;",
+            "scanOnStartup = false;",
+            'knobMode = "relative";',
+            'parameterAutomationNotifications = "processAll";',
+            "bypassAudioWhileOpeningConfig = true;",
+            "appendMidi = false;",
+            "poolEdits = false;",
+            "clearConsoleOnEmptyMessage = false;",
+            "ideWatchIntervalMs = 1500;",
+            'libraryName = "libpython3.13.so";',
+            "restoreWindowSettings = false;",
+            "enableWindowSplitting = true;",
+            '"reaper_Example.so" = true;',
+            '"other.so" = false;',
+        ]:
+            self.assertIn(setting, output)
 
     def test_appearance_submenus_import(self):
         with tempfile.TemporaryDirectory() as directory:
